@@ -33,15 +33,15 @@ Trong thương mại điện tử hiện đại, **tỷ lệ bỏ rơi giỏ hà
 ### 1.2. Các nâng cấp toàn diện từ A–Z trong phiên bản v3.0
 1. **Hoàn thiện 100% Kiến trúc Lambda (Batch Data Lakehouse + Speed Layer):**
    * Mọi sự kiện từ `clickstream_events` vừa đi vào **Apache Storm (Speed Layer)** vừa được lưu trữ xuống **Data Lakehouse tầng Bronze (`runtime/lakehouse/bronze_events` + MinIO S3 / Delta Log)**.
-   * Kịch bản Batch Layer [`batch-spark/lakehouse_sync.py`](file:///d:/D/BigData/clickstream-bigdata/batch-spark/lakehouse_sync.py) định kỳ tính toán lại lịch sử dài hạn (`hist_orders`, `hist_sessions`, `hist_conv_rate`, `hist_sessions_log`) ở tầng Gold và đồng bộ ngược lên Redis (`user_profile:<user_id>`) để `FeatureBolt` truy xuất tức thì.
+   * Kịch bản Batch Layer [`batch-spark/lakehouse_sync.py`](batch-spark/lakehouse_sync.py) định kỳ tính toán lại lịch sử dài hạn (`hist_orders`, `hist_sessions`, `hist_conv_rate`, `hist_sessions_log`) ở tầng Gold và đồng bộ ngược lên Redis (`user_profile:<user_id>`) để `FeatureBolt` truy xuất tức thì.
 2. **Mô hình Máy học Lai (Hybrid GBDT + Logistic Regression In-Process `< 0.1 ms`):**
-   * Kết hợp trọng số tuyến tính chuẩn hóa Z-score của **Logistic Regression** với **12 cây quyết định Gradient Boosted Decision Trees (GBDT/LightGBM)** chạy trực tiếp trong bộ nhớ JVM của [`ScoringBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topology/src/main/java/com/huit/clickstream/ScoringBolt.java), nâng PR-AUC lên **`0.9691`** và ROC-AUC lên **`0.9075`**.
+   * Kết hợp trọng số tuyến tính chuẩn hóa Z-score của **Logistic Regression** với rừng cây quyết định **Gradient Boosted Decision Trees (GBDT/LightGBM)** (xuất đồng bộ toàn bộ `n_trees` cây kèm hiệu chuẩn xác suất Platt Scaling) chạy trực tiếp trong bộ nhớ JVM của [`ScoringBolt.java`](storm-topology/src/main/java/com/huit/clickstream/ScoringBolt.java), nâng PR-AUC lên **`0.9691`** và ROC-AUC lên **`0.9075`**.
 3. **Băng cướp Đa tay Ngữ cảnh (Contextual Multi-Armed Bandit — Thompson Sampling + LinUCB):**
-   * Thay thế bảng bậc thang cố định bằng thuật toán **Contextual Bandit** trong [`DecisionBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topology/src/main/java/com/huit/clickstream/DecisionBolt.java) để tự động chọn giữa 4 cánh tay ưu đãi (`GIAM20K`, `GIAM50K`, `GIAM100K`, `GIAM200K`) nhằm tối đa hóa Kỳ vọng Lợi ích:
+   * Thay thế bảng bậc thang cố định bằng thuật toán **Contextual Bandit** trong [`DecisionBolt.java`](storm-topology/src/main/java/com/huit/clickstream/DecisionBolt.java) để tự động chọn giữa 4 cánh tay ưu đãi (`GIAM20K`, `GIAM50K`, `GIAM100K`, `GIAM200K`) nhằm tối đa hóa Kỳ vọng Lợi ích:
      $$\mathbb{E}[V_a] = p(\text{abandon}) \times \hat{\theta}_a(x) \times \text{cart\_value} \times \text{margin\_rate} - \text{cost}(a) > 0$$
-   * Khi khách hàng `checkout` thành công, [`FeatureBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topology/src/main/java/com/huit/clickstream/FeatureBolt.java) tự động cộng phần thưởng ($\alpha_a \leftarrow \alpha_a + 1$) vào Redis (`bandit_arms_alpha`), khép kín vòng lặp học tăng cường trực tuyến (*Online Reinforcement Learning*).
+   * Khi khách hàng `checkout` thành công, [`FeatureBolt.java`](storm-topology/src/main/java/com/huit/clickstream/FeatureBolt.java) tự động cộng phần thưởng ($\alpha_a \leftarrow \alpha_a + 1$) vào Redis (`bandit_arms_alpha`), khép kín vòng lặp học tăng cường trực tuyến (*Online Reinforcement Learning*).
 4. **Tự động Tái huấn luyện khi Trôi dữ liệu & Nạp nóng Mô hình (Drift-Triggered Retraining & Zero-Downtime Hot-Reload):**
-   * Khi chỉ số $\text{PSI} > 0.10$, hệ thống tự động kích hoạt [`ml/train_model.py`](file:///d:/D/BigData/clickstream-bigdata/ml/train_model.py), đăng ký phiên bản mới vào **MLflow Registry (`runtime/mlflow_registry/registry.json`)** và bắn tín hiệu để `ScoringBolt` **Hot-Reload** file `scoring_model.json` mới vào RAM ngay lập tức mà không cần tắt Storm Topology.
+   * Khi chỉ số $\text{PSI} > 0.10$, hệ thống tự động kích hoạt [`ml/train_model.py`](ml/train_model.py), đăng ký phiên bản mới vào **MLflow Registry (`runtime/mlflow_registry/registry.json`)** và bắn tín hiệu để `ScoringBolt` **Hot-Reload** file `scoring_model.json` mới vào RAM ngay lập tức mà không cần tắt Storm Topology.
 5. **Giao diện WebGL 3D Chuyên nghiệp (Spatial Web & 3D Interactive Experience):**
    * Tích hợp **Three.js WebGL** và **Web Audio API Synthesizer** vào cửa hàng **Aetheris Tech 3D** với 5 hạng mục 3D tương tác thời gian thực.
 
@@ -114,12 +114,12 @@ flowchart TD
 ## 4. CƠ CHẾ MÁY HỌC LAI (HYBRID GBDT + LOGREG), CONTEXTUAL BANDIT & MLOPS HOT-RELOAD
 
 ### 4.1. Suy luận Máy học Lai (Hybrid GBDT + Logistic Regression)
-Trong [`ScoringBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topology/src/main/java/com/huit/clickstream/ScoringBolt.java), xác suất rời bỏ $p(\text{abandon} \mid \vec{x})$ được tính bằng tổ hợp lồi giữa mô hình tuyến tính chuẩn hóa Z-score và rừng cây quyết định tăng cường độ dốc (12 cây GBDT):
+Trong [`ScoringBolt.java`](storm-topology/src/main/java/com/huit/clickstream/ScoringBolt.java), xác suất rời bỏ $p(\text{abandon} \mid \vec{x})$ được tính bằng tổ hợp lồi giữa mô hình tuyến tính chuẩn hóa Z-score và rừng cây quyết định tăng cường độ dốc (GBDT):
 $$p_{\text{linear}}(\vec{z}) = \sigma\left(w_0 + \sum_{i=1}^{20} w_i z_i\right), \quad p_{\text{gbdt}}(\vec{z}) = \sigma\left(\ell_0 + \eta \sum_{m=1}^{M} T_m(\vec{z})\right)$$
 $$p(\text{abandon} \mid \vec{x}) = (1 - \gamma) \cdot p_{\text{linear}}(\vec{z}) + \gamma \cdot p_{\text{gbdt}}(\vec{z}) \quad (\gamma = 0.45)$$
 
 ### 4.2. Thuật toán Băng cướp Đa tay Ngữ cảnh (Contextual Bandit)
-Trong [`DecisionBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topology/src/main/java/com/huit/clickstream/DecisionBolt.java), hệ thống quản lý 4 cánh tay ưu đãi $a \in \{\text{GIAM20K}, \text{GIAM50K}, \text{GIAM100K}, \text{GIAM200K}\}$. Với mỗi cánh tay hợp lệ theo giá trị giỏ hàng:
+Trong [`DecisionBolt.java`](storm-topology/src/main/java/com/huit/clickstream/DecisionBolt.java), hệ thống quản lý 4 cánh tay ưu đãi $a \in \{\text{GIAM20K}, \text{GIAM50K}, \text{GIAM100K}, \text{GIAM200K}\}$. Với mỗi cánh tay hợp lệ theo giá trị giỏ hàng:
 1. Đọc số lượt phát hành ($N_a$) và số lượt chuyển đổi thành công ($\alpha_a$) từ Redis (`bandit_arms_pulls`, `bandit_arms_alpha`).
 2. Ước lượng hệ số nâng chuyển đổi $\hat{\theta}_a(x)$ bằng **Thompson Sampling kết hợp cận trên tin cậy LinUCB**:
    $$\hat{\theta}_a(x) = \text{clip}\left(\frac{\alpha_a}{N_a} + c\sqrt{\frac{2\ln(\sum N_k)}{N_a}} + \epsilon_{\text{Thompson}} + \text{ContextBoost}(x), \; 0.35, \; 1.0\right)$$
@@ -130,7 +130,7 @@ Trong [`DecisionBolt.java`](file:///d:/D/BigData/clickstream-bigdata/storm-topol
 
 ## 5. TRẢI NGHIỆM GIAO DIỆN 3D CHUYÊN NGHIỆP (SPATIAL WEB & 3D INTERACTIVE UI/UX)
 
-Giao diện [`web-realtime/public/index.html`](file:///d:/D/BigData/clickstream-bigdata/web-realtime/public/index.html) và [`web-realtime/public/benchmark_charts.html`](file:///d:/D/BigData/clickstream-bigdata/web-realtime/public/benchmark_charts.html) được trang bị 5 công nghệ 3D hiện đại (dùng thư viện `/vendor/three.min.js` chạy 100% nội bộ không phụ thuộc Internet):
+Giao diện [`web-realtime/public/index.html`](web-realtime/public/index.html) và [`web-realtime/public/benchmark_charts.html`](web-realtime/public/benchmark_charts.html) được trang bị 5 công nghệ 3D hiện đại (dùng thư viện `/vendor/three.min.js` chạy 100% nội bộ không phụ thuộc Internet):
 
 1. **Khu vực Hero Banner — Không gian "3D Gaming Setup Configurator" (`#hero-3d-canvas`):**
    * Mô phỏng góc máy Gaming 3D thời gian thực gồm: Bàn nâng hạ Ergonomic, Màn hình cong UltraWide 34" OLED, Bàn phím cơ Custom 75%, Chuột Carbon, Loa Soundbar RGB, Tai nghe trên giá đỡ và Ghế công thái học.
@@ -151,7 +151,7 @@ Giao diện [`web-realtime/public/index.html`](file:///d:/D/BigData/clickstream-
 ## 6. KẾT QUẢ THỰC NGHIỆM, TIỀN XỬ LÝ DỮ LIỆU SPARK & KẾ HOẠCH 10 TUẦN (CLO1 – CLO5)
 
 ### 6.1. Quy trình Khảo sát & Làm sạch Dữ liệu bằng Spark DataFrame (CLO2)
-Thực thi tại [`batch-spark/spark_batch_job.py`](file:///d:/D/BigData/clickstream-bigdata/batch-spark/spark_batch_job.py) trên tập dữ liệu **503.088 sự kiện / 25.282 phiên (13 thuộc tính JSON)**:
+Thực thi tại [`batch-spark/spark_batch_job.py`](batch-spark/spark_batch_job.py) trên tập dữ liệu **503.088 sự kiện / 25.282 phiên (13 thuộc tính JSON)**:
 1. **Khử trùng lặp (`Deduplication`):** `df.dropDuplicates(["event_id"])` loại bỏ **1.912 bản ghi trùng** (~0,38%) do trình duyệt retry mạng.
 2. **Xử lý dữ liệu thiếu (`Missing Values Imputation`):** Điền giá trị mặc định hợp lệ bằng `df.fillna({"device": "desktop", "referrer": "direct", "quantity": 1, "search_query": ""})` và lọc các bản ghi thiếu khóa chính (`user_id`, `session_id`, `action`).
 3. **Xử lý bất nhất & Cắt ngưỡng ngoại lệ (`Outlier Winsorizing`):** Loại bỏ sự kiện có `price_vnd < 0`; giới hạn `quantity ∈ [1, 50]`; cắt ngưỡng Winsorizing đưa `dwell_ms` về đoạn `[100 ms, 300.000 ms]` để ngăn các tab treo qua đêm làm lệch trung bình `dwell_avg_s`.
@@ -183,22 +183,22 @@ Thực thi tại [`batch-spark/spark_batch_job.py`](file:///d:/D/BigData/clickst
 ### 7.1. Cấu hình biến môi trường (`.env`)
 Toàn bộ thông tin kết nối và mật khẩu dịch vụ (MinIO, SQL Server, Grafana, Redis, Kafka, Rate Limit, Storm Decision Threshold) được tách hoàn toàn khỏi mã nguồn:
 ```powershell
-cd d:\D\BigData\clickstream-bigdata
+cd clickstream-bigdata
 Copy-Item .env.example .env
 # Chỉnh sửa các mật khẩu MINIO_ROOT_PASSWORD, MSSQL_SA_PASSWORD, GF_SECURITY_ADMIN_PASSWORD, REDIS_PASSWORD trong .env
 ```
 
 ### 7.2. Thống nhất Kiến trúc Triển khai (Kafka KRaft & 2 Chế độ Storm)
 1. **Apache Kafka (KRaft Mode ở cả Native & Docker):**
-   * **Chế độ Native Windows:** Chạy `tools/kafka` với [`config/kafka-kraft.properties`](file:///d:/D/BigData/clickstream-bigdata/config/kafka-kraft.properties) (không dùng ZooKeeper).
+   * **Chế độ Native Windows:** Chạy `tools/kafka` với [`config/kafka-kraft.properties`](config/kafka-kraft.properties) (không dùng ZooKeeper).
    * **Chế độ Docker (`docker-compose.yml`):** Sử dụng image chính thức `apache/kafka:3.9.0` chạy **KRaft Mode** (broker + controller nội tại, không phụ thuộc ZooKeeper).
 2. **Hai chế độ vận hành Apache Storm:**
    * **Chế độ 1 — Native `LocalCluster` (khuyên dùng cho Demo & Dev):** Chạy tự động qua `.\start_all.ps1` (không truyền tham số CLI cho `ClickstreamTopology`). Toàn bộ 5 Bolts chạy trong 1 JVM, kết nối `localhost:9092` (Kafka KRaft) và `localhost:6379` (Redis), không cần khởi chạy ZooKeeper hay Storm Docker.
-   * **Chế độ 2 — Distributed Docker Cluster:** Chạy qua `docker compose up -d` (`storm-nimbus` + `storm-supervisor` + `storm-ui`), kết nối tới `zookeeper` nội bộ dành riêng cho điều phối cụm Storm 2.5.0, sau đó submit file JAR với tham số tên Topology (`ClickstreamTopology clickstream-prod`).
+   * **Chế độ 2 — Distributed Docker Cluster:** Chạy qua `docker compose --env-file .env up -d` (`storm-nimbus` + `storm-supervisor` + `storm-ui`), kết nối tới `zookeeper` nội bộ dành riêng cho điều phối cụm Storm 2.5.0, dùng `DOCKER_MODEL_PATH=/models/scoring_model.json` cho cả Nimbus & Supervisor, sau đó submit file JAR với tham số tên Topology (`ClickstreamTopology clickstream-prod`).
 
 ### 7.3. Khởi động nhanh Native Pipeline (1-Click Script)
 ```powershell
-cd d:\D\BigData\clickstream-bigdata
+# Chạy từ thư mục clickstream-bigdata/
 .\start_all.ps1
 ```
 *(Hoặc nhấp đúp vào file `start_all.bat`)*. Hệ thống sẽ tự động khởi chạy 4 dịch vụ cốt lõi:
@@ -209,21 +209,22 @@ cd d:\D\BigData\clickstream-bigdata
 
 ### 7.4. Khởi động hạ tầng Docker Compose (Đầy đủ HDFS, MinIO, SQL Server, Grafana)
 ```powershell
-cd d:\D\BigData\clickstream-bigdata
+# Chạy từ thư mục clickstream-bigdata/
 docker compose --env-file .env up -d
 ```
 
 ### 7.5. Chạy Bộ Kiểm Thử Tự Động (Unit Tests)
 ```powershell
+# Chạy từ thư mục clickstream-bigdata/
 # 1. Java / JUnit (FeatureSpec, ScoringBolt Hot-Reload, DecisionBolt EV/Bandit & Fail Handling)
-$env:JAVA_HOME = "d:\D\BigData\clickstream-bigdata\tools\jdk8"
+$env:JAVA_HOME = "$PWD\tools\jdk8"
 .\tools\maven\bin\mvn.cmd -f storm-topology\pom.xml test
 
 # 2. Python / pytest (Train-Serving Skew, Platt Calibration, Feature PSI, Lakehouse Loader)
 python -m pytest ml\tests\test_train_model.py -v
 
-# 3. Node.js API Tests (/api/clickstream validation, rate-limit, Kafka retry/503, async write)
-cd web-realtime; npm test
+# 3. Node.js API Tests (/api/clickstream validation, rate-limit, Kafka retry/503, spool replay, auth security)
+Set-Location web-realtime; npm test
 ```
 
 ### 7.6. Các địa chỉ truy cập trực tiếp
@@ -234,7 +235,7 @@ cd web-realtime; npm test
 
 ### 7.7. Dừng toàn bộ hệ thống Native
 ```powershell
-cd d:\D\BigData\clickstream-bigdata
+# Chạy từ thư mục clickstream-bigdata/
 .\stop_all.bat
 ```
 

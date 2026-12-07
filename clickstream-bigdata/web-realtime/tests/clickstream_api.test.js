@@ -178,3 +178,105 @@ test('POST /api/clickstream enforces rate limit and returns HTTP 429', async () 
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
+
+test('replayKafkaFallbackSpool drains spooled events when Kafka recovers', async () => {
+  let kafkaUp = false;
+  const delivered = [];
+  const { server, tmpRoot, replayKafkaFallbackSpool } = makeTempApp({
+    kafkaMaxRetries: 1,
+    kafkaSendFn: async (msg) => {
+      if (!kafkaUp) throw new Error('Kafka down');
+      delivered.push(msg.event);
+    }
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  try {
+    // 1. Gửi 2 sự kiện khi Kafka sập -> đều bị 503 và rơi vào fallback spool
+    for (let i = 1; i <= 2; i++) {
+      const res = await fetch(`http://127.0.0.1:${port}/api/clickstream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: `usr_spool_${i}`, session_id: 's_spool', action: 'add_to_cart', price_vnd: 500000 })
+      });
+      assert.equal(res.status, 503);
+    }
+
+    const spoolPath = path.join(tmpRoot, 'kafka_fallback_spool.jsonl');
+    assert.equal(fs.existsSync(spoolPath), true);
+
+    // 2. Kafka phục hồi -> worker replay đẩy bù sạch 2 sự kiện và xóa spool
+    kafkaUp = true;
+    const replayRes = await replayKafkaFallbackSpool();
+    assert.equal(replayRes.replayed, 2);
+    assert.equal(replayRes.remaining, 0);
+    assert.equal(delivered.length, 2);
+    assert.equal(fs.existsSync(spoolPath), false);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('/api/auth/register stores scrypt hash and /api/auth/login rejects empty or wrong password', async () => {
+  const { server, tmpRoot } = makeTempApp({
+    kafkaSendFn: async () => {}
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    const regRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: 'Tester Bảo Mật',
+        username: 'sec_tester',
+        email: 'sec@example.com',
+        password: 'MyStrongPassword99'
+      })
+    });
+    assert.equal(regRes.status, 200);
+    const regData = await regRes.json();
+    assert.equal(regData.success, true);
+    assert.equal(regData.user.password, undefined);
+    assert.equal(regData.user.password_hash, undefined);
+
+    const dbText = fs.readFileSync(path.join(tmpRoot, 'users_db.json'), 'utf8');
+    assert.doesNotMatch(dbText, /MyStrongPassword99/);
+    assert.match(dbText, /scrypt\$/);
+
+    // Gửi password rỗng (kể cả kèm quick_switch: true) phải bị chặn 400
+    const emptyPwRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: 'sec_tester', password: '', quick_switch: true })
+    });
+    assert.equal(emptyPwRes.status, 400);
+
+    // Gửi sai mật khẩu phải bị chặn 401
+    const wrongPwRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: 'sec_tester', password: 'wrong' })
+    });
+    assert.equal(wrongPwRes.status, 401);
+
+    // Gửi đúng mật khẩu -> 200
+    const okLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: 'sec_tester', password: 'MyStrongPassword99' })
+    });
+    assert.equal(okLoginRes.status, 200);
+    const loginData = await okLoginRes.json();
+    assert.equal(loginData.user.password_hash, undefined);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});

@@ -3,6 +3,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const fsPromises = fs.promises;
+const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { Server } = require('socket.io');
 const { createClient } = require('redis');
@@ -256,15 +257,45 @@ function createRateLimiter({ windowMs = 10000, maxRequests = 120 } = {}) {
 }
 
 // ==========================================
-// 2. DATA LAKEHOUSE & ASYNC FILE WRITER
+// 2. AUTH HASHING & DATA LAKEHOUSE ASYNC WRITER
 // ==========================================
+function hashPassword(plainPassword) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(plainPassword), salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(plainPassword, storedHash) {
+  if (typeof plainPassword !== 'string' || !plainPassword || typeof storedHash !== 'string' || !storedHash.startsWith('scrypt$')) {
+    return false;
+  }
+  const parts = storedHash.split('$');
+  if (parts.length !== 3) return false;
+  const [, salt, expectedHex] = parts;
+  try {
+    const derived = crypto.scryptSync(plainPassword, salt, 64);
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch (e) {
+    return false;
+  }
+}
+
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { password: _pw, password_hash: _pwh, ...safeUser } = user;
+  return safeUser;
+}
+
+const DEFAULT_DEMO_PASSWORDS = ['123456', '123456', '123456', '123456'];
 const DEFAULT_USERS = [
   {
     user_id: 'usr_9921_hesitant',
     username: 'minhkhoa',
     email: 'minhkhoa@huit.edu.vn',
     phone: '0908123456',
-    password: '123456',
+    password_hash: 'scrypt$a1b2c3d4e5f60718293a4b5c6d7e8f90$' + crypto.scryptSync(DEFAULT_DEMO_PASSWORDS[0], 'a1b2c3d4e5f60718293a4b5c6d7e8f90', 64).toString('hex'),
     full_name: 'Nguyễn Minh Khoa',
     tier: 'Gold Member',
     persona_label: 'Khách Phân Vân (Hesitant)',
@@ -280,7 +311,7 @@ const DEFAULT_USERS = [
     username: 'hoangnam_vip',
     email: 'hoangnam@aetheris.vn',
     phone: '0919888999',
-    password: '123456',
+    password_hash: 'scrypt$b2c3d4e5f60718293a4b5c6d7e8f90a1$' + crypto.scryptSync(DEFAULT_DEMO_PASSWORDS[1], 'b2c3d4e5f60718293a4b5c6d7e8f90a1', 64).toString('hex'),
     full_name: 'Trần Hoàng Nam',
     tier: 'Diamond VIP',
     persona_label: 'Khách VIP Mua Nhanh',
@@ -296,7 +327,7 @@ const DEFAULT_USERS = [
     username: 'baotram_3d',
     email: 'baotram@gmail.com',
     phone: '0933555777',
-    password: '123456',
+    password_hash: 'scrypt$c3d4e5f60718293a4b5c6d7e8f90a1b2$' + crypto.scryptSync(DEFAULT_DEMO_PASSWORDS[2], 'c3d4e5f60718293a4b5c6d7e8f90a1b2', 64).toString('hex'),
     full_name: 'Lê Bảo Trâm',
     tier: 'Platinum 3D',
     persona_label: '3D Explorer (Mê Custom)',
@@ -312,7 +343,7 @@ const DEFAULT_USERS = [
     username: 'khachmoi',
     email: 'khachmoi@gmail.com',
     phone: '0977111222',
-    password: '123456',
+    password_hash: 'scrypt$d4e5f60718293a4b5c6d7e8f90a1b2c3$' + crypto.scryptSync(DEFAULT_DEMO_PASSWORDS[3], 'd4e5f60718293a4b5c6d7e8f90a1b2c3', 64).toString('hex'),
     full_name: 'Phạm Gia Huy',
     tier: 'Member Mới',
     persona_label: 'Khách Hàng Mới',
@@ -412,20 +443,6 @@ function createClickstreamApp(options = {}) {
   }
 
   let usersSaveQueue = Promise.resolve();
-  function loadUsersDb() {
-    try {
-      if (fs.existsSync(usersDbPath)) {
-        const parsed = JSON.parse(fs.readFileSync(usersDbPath, 'utf8'));
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.warn('[USERS DB WARN] Không thể đọc users_db.json, dùng danh sách mặc định:', e.message);
-    }
-    fs.mkdirSync(path.dirname(usersDbPath), { recursive: true });
-    fs.writeFileSync(usersDbPath, JSON.stringify(DEFAULT_USERS, null, 2), 'utf8');
-    return [...DEFAULT_USERS];
-  }
-
   function saveUsersDbAsync(users) {
     const payload = JSON.stringify(users, null, 2);
     const task = usersSaveQueue
@@ -436,6 +453,39 @@ function createClickstreamApp(options = {}) {
       });
     usersSaveQueue = task;
     return task;
+  }
+
+  function loadUsersDb() {
+    try {
+      if (fs.existsSync(usersDbPath)) {
+        const parsed = JSON.parse(fs.readFileSync(usersDbPath, 'utf8'));
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          let migrated = false;
+          const normalized = parsed.map((u) => {
+            if (!u.password_hash && typeof u.password === 'string' && u.password.length > 0) {
+              migrated = true;
+              const { password: plainPw, ...rest } = u;
+              return { ...rest, password_hash: hashPassword(plainPw) };
+            }
+            if ('password' in u) {
+              migrated = true;
+              const { password: _unused, ...rest } = u;
+              return rest;
+            }
+            return u;
+          });
+          if (migrated) {
+            fs.writeFileSync(usersDbPath, JSON.stringify(normalized, null, 2), 'utf8');
+          }
+          return normalized;
+        }
+      }
+    } catch (e) {
+      console.warn('[USERS DB WARN] Không thể đọc users_db.json, dùng danh sách mặc định:', e.message);
+    }
+    fs.mkdirSync(path.dirname(usersDbPath), { recursive: true });
+    fs.writeFileSync(usersDbPath, JSON.stringify(DEFAULT_USERS, null, 2), 'utf8');
+    return DEFAULT_USERS.map((u) => ({ ...u }));
   }
 
   let usersDb = loadUsersDb();
@@ -517,6 +567,72 @@ function createClickstreamApp(options = {}) {
     return { delivered: false, error: lastErr ? lastErr.message : 'Kafka producer unavailable' };
   }
 
+  let isReplayingSpool = false;
+  async function replayKafkaFallbackSpool() {
+    if (isReplayingSpool) return { replayed: 0, remaining: 0, skipped: true };
+    isReplayingSpool = true;
+    const processingPath = kafkaSpoolPath + '.processing';
+    let replayed = 0;
+    let remaining = 0;
+
+    try {
+      await appendQueue.catch(() => {});
+
+      // Nếu chưa có file .processing dở dang từ lần trước, chuyển file spool hiện tại sang .processing một cách nguyên tử
+      if (!fs.existsSync(processingPath)) {
+        if (!fs.existsSync(kafkaSpoolPath)) {
+          return { replayed: 0, remaining: 0 };
+        }
+        const stat = await fsPromises.stat(kafkaSpoolPath);
+        if (stat.size === 0) {
+          return { replayed: 0, remaining: 0 };
+        }
+        await fsPromises.rename(kafkaSpoolPath, processingPath);
+      }
+
+      const raw = await fsPromises.readFile(processingPath, 'utf8');
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const failedLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        let parsed;
+        try {
+          parsed = JSON.parse(lines[i]);
+        } catch (parseErr) {
+          console.warn('[SPOOL REPLAY SKIP INVALID LINE]', parseErr.message);
+          continue;
+        }
+        const ev = parsed?.event || parsed;
+        const res = await publishClickstreamToKafka(ev);
+        if (res.delivered) {
+          replayed++;
+        } else {
+          // Kafka lại ngắt: giữ nguyên bản ghi hiện tại và các bản ghi còn lại về spool chính
+          for (let j = i; j < lines.length; j++) {
+            failedLines.push(lines[j]);
+          }
+          break;
+        }
+      }
+
+      remaining = failedLines.length;
+      if (failedLines.length > 0) {
+        await enqueueAsyncAppend(kafkaSpoolPath, failedLines.join('\n') + '\n');
+      }
+      await fsPromises.unlink(processingPath).catch(() => {});
+
+      if (replayed > 0) {
+        console.log(`[SPOOL REPLAY] Đã đẩy bù ${replayed} sự kiện từ kafka_fallback_spool lên Kafka (còn lại: ${remaining}).`);
+      }
+      return { replayed, remaining };
+    } catch (err) {
+      console.error('[SPOOL REPLAY ERROR]', err.message);
+      return { replayed, remaining, error: err.message };
+    } finally {
+      isReplayingSpool = false;
+    }
+  }
+
   let systemConfig = {
     decisionMode: process.env.DECISION_MODE || 'active',
     holdoutRatio: Number(process.env.DECISION_HOLDOUT || 0.20),
@@ -529,11 +645,20 @@ function createClickstreamApp(options = {}) {
         await producer.connect();
         isKafkaConnected = true;
         console.log('[KAFKA READY] Đã kết nối Kafka Producer.');
+        replayKafkaFallbackSpool();
       } catch (err) {
         console.warn('[KAFKA WAIT] Đang kết nối Kafka Broker...');
         await new Promise((r) => setTimeout(r, 3000));
       }
     }
+
+    const spoolIntervalMs = Math.max(5000, Number(process.env.SPOOL_REPLAY_INTERVAL_MS || 15000));
+    const spoolTimer = setInterval(() => {
+      if (isKafkaConnected) {
+        replayKafkaFallbackSpool();
+      }
+    }, spoolIntervalMs);
+    if (spoolTimer.unref) spoolTimer.unref();
 
     try {
       if (!redisData.isOpen) await redisData.connect();
@@ -588,7 +713,7 @@ function createClickstreamApp(options = {}) {
   // 4. REST APIS
   // ==========================================
   app.get('/api/auth/users', (req, res) => {
-    const safeUsers = usersDb.map(({ password, ...rest }) => rest);
+    const safeUsers = usersDb.map(sanitizeUser);
     res.json({ success: true, users: safeUsers });
   });
 
@@ -597,7 +722,7 @@ function createClickstreamApp(options = {}) {
     const username = String(req.body.username || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
     const email = String(req.body.email || '').trim().toLowerCase();
     const phone = String(req.body.phone || '').trim();
-    const password = String(req.body.password || '').trim();
+    const password = typeof req.body.password === 'string' ? req.body.password.trim() : '';
 
     if (!fullName || !username || !password) {
       return res.status(400).json({
@@ -621,7 +746,7 @@ function createClickstreamApp(options = {}) {
       username,
       email: email || `${username}@aetheris.vn`,
       phone: phone || '0900000000',
-      password,
+      password_hash: hashPassword(password),
       full_name: fullName,
       tier: 'Member Mới',
       persona_label: 'Thành Viên Mới Đăng Ký',
@@ -637,18 +762,23 @@ function createClickstreamApp(options = {}) {
     await saveUsersDbAsync(usersDb);
     await syncUserToRedis(newUser);
 
-    const { password: _pw, ...safeUser } = newUser;
     res.json({
       success: true,
       message: `Chào mừng ${fullName} gia nhập Aetheris Tech 3D!`,
-      user: safeUser
+      user: sanitizeUser(newUser)
     });
   });
 
   app.post('/api/auth/login', async (req, res) => {
     const identifier = String(req.body.identifier || req.body.username || req.body.user_id || '').trim().toLowerCase();
-    const password = String(req.body.password || '').trim();
-    const isQuickSwitch = Boolean(req.body.quick_switch);
+    const password = typeof req.body.password === 'string' ? req.body.password.trim() : '';
+
+    if (!identifier || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Vui lòng nhập đầy đủ Tên đăng nhập / Email và Mật khẩu!'
+      });
+    }
 
     const found = usersDb.find(
       (u) =>
@@ -665,7 +795,7 @@ function createClickstreamApp(options = {}) {
       });
     }
 
-    if (!isQuickSwitch && password && found.password !== password) {
+    if (!verifyPassword(password, found.password_hash)) {
       return res.status(401).json({
         success: false,
         error: 'Mật khẩu không chính xác! (Tài khoản demo mặc định: 123456)'
@@ -676,11 +806,10 @@ function createClickstreamApp(options = {}) {
     await saveUsersDbAsync(usersDb);
     await syncUserToRedis(found);
 
-    const { password: _pw, ...safeUser } = found;
     res.json({
       success: true,
       message: `Đăng nhập thành công: ${found.full_name} (${found.tier})`,
-      user: safeUser
+      user: sanitizeUser(found)
     });
   });
 
@@ -1034,7 +1163,8 @@ function createClickstreamApp(options = {}) {
     io,
     connectServicesWithRetry,
     validateAndNormalizeClickstreamPayload,
-    publishClickstreamToKafka
+    publishClickstreamToKafka,
+    replayKafkaFallbackSpool
   };
 }
 
@@ -1058,5 +1188,7 @@ module.exports = {
   getSqlConfigFromEnv,
   validateAndNormalizeClickstreamPayload,
   createRateLimiter,
+  hashPassword,
+  verifyPassword,
   VALID_ACTIONS
 };

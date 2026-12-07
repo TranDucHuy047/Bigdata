@@ -1,3 +1,15 @@
+x-storm-env: &storm-env
+  KAFKA_BROKERS: kafka:29092
+  KAFKA_TOPIC: ${KAFKA_TOPIC:-clickstream_events}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+  DECISION_MODE: ${DECISION_MODE:-active}
+  DECISION_HOLDOUT: ${DECISION_HOLDOUT:-0.20}
+  DECISION_MAX_EFFECTIVE_THRESHOLD: ${DECISION_MAX_EFFECTIVE_THRESHOLD:-0.40}
+  DECISION_COOLDOWN_SEC: ${DECISION_COOLDOWN_SEC:-600}
+  MODEL_PATH: ${DOCKER_MODEL_PATH:-/models/scoring_model.json}
+
 services:
   # ============================================================================
   # 1. APACHE KAFKA 3.9.0 — KRAFT MODE (KHÔNG PHỤ THUỘC ZOOKEEPER)
@@ -47,13 +59,7 @@ services:
     ports:
       - "6627:6627"
     environment:
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      DECISION_MODE: ${DECISION_MODE:-active}
-      DECISION_HOLDOUT: ${DECISION_HOLDOUT:-0.20}
-      DECISION_MAX_EFFECTIVE_THRESHOLD: ${DECISION_MAX_EFFECTIVE_THRESHOLD:-0.40}
-      DECISION_COOLDOWN_SEC: ${DECISION_COOLDOWN_SEC:-600}
+      <<: *storm-env
     volumes:
       - ./storm.yaml:/conf/storm.yaml
       - ./models:/models
@@ -65,6 +71,10 @@ services:
     depends_on:
       - storm-nimbus
       - zookeeper
+      - kafka
+      - redis
+    environment:
+      <<: *storm-env
     volumes:
       - ./storm.yaml:/conf/storm.yaml
       - ./models:/models
