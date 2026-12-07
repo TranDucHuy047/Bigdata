@@ -8,36 +8,40 @@ import org.apache.storm.topology.base.BaseRichBolt;
 import org.apache.storm.tuple.Fields;
 import org.apache.storm.tuple.Tuple;
 import org.apache.storm.tuple.Values;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
+import redis.clients.jedis.params.SetParams;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
 /**
- * DecisionBolt v3 (Contextual Multi-Armed Bandit + Expected Value Optimization)
+ * DecisionBolt v3 (Contextual Multi-Armed Bandit + Expected Value Optimization + Atomic Redis Lock)
  *
- * Nâng cấp:
- *   1. Contextual Bandit (Thompson Sampling + LinUCB Bonus): Tự động chọn mức ưu đãi tối ưu
- *      trong 4 cánh tay (GIAM20K, GIAM50K, GIAM100K, GIAM200K) để cực đại hóa Giá trị Kỳ vọng:
- *      EV(a) = p(abandon) * theta_hat(a, context) * cart_value * margin_rate - voucher_cost(a) > 0
- *   2. Học tăng cường trực tuyến (Online RL Feedback Loop): Ghi nhận lượt kéo cánh tay (Pulls) vào Redis
- *      và kết hợp với phần thưởng chuyển đổi (Rewards) khi khách Checkout ở FeatureBolt.
- *   3. A/B Testing Holdout (nhóm đối chứng) + Shadow Mode + Cooldown Deduplication 600s.
+ * Cải tiến:
+ *   1. Dùng lệnh nguyên tử `SET dedupKey value NX EX cooldownSec` thay cho `exists + setex` để loại bỏ race condition phát trùng voucher.
+ *   2. Gọi `collector.fail(input)` khi thao tác Redis thiết yếu lỗi thay vì nuốt lỗi rồi vẫn ack.
+ *   3. Đồng bộ công thức EV ở nhánh fallback (bổ sung hệ số `thetaSample`: EV = p * thetaSample * cart_value * margin - cost).
+ *   4. Đưa ngưỡng trần `maxEffectiveThreshold` (mặc định 0.40) và `cooldownSec` thành tham số cấu hình trong `topoConf`.
  */
 public class DecisionBolt extends BaseRichBolt {
+    private static final Logger LOG = LoggerFactory.getLogger(DecisionBolt.class);
+
     private OutputCollector collector;
     private transient JedisPool jedisPool;
     private transient ObjectMapper mapper;
     private transient Random rng;
 
     private String mode = "active";
-    private double holdoutRatio = 0.20; // Mặc định 20% holdout để dễ trải nghiệm demo trực tiếp
+    private double holdoutRatio = 0.20;
+    private double maxEffectiveThreshold = 0.40;
     private boolean requireAboveThreshold = true;
     private long cooldownSec = 600;
 
-    private static class BanditArm {
+    static class BanditArm {
         final String code;
         final double costVnd;
         final int minCartVnd;
@@ -53,125 +57,166 @@ public class DecisionBolt extends BaseRichBolt {
         }
     }
 
-    private static final BanditArm[] ARMS = new BanditArm[]{
+    static final BanditArm[] ARMS = new BanditArm[]{
             new BanditArm("GIAM20K", 20000, 150000, 14.0, 20.0),
             new BanditArm("GIAM50K", 50000, 400000, 22.0, 16.0),
             new BanditArm("GIAM100K", 100000, 900000, 28.0, 12.0),
             new BanditArm("GIAM200K", 200000, 1800000, 35.0, 10.0)
     };
 
+    public static class BanditSelection {
+        public final String voucherCode;
+        public final double voucherCost;
+        public final double expectedValue;
+        public final double upliftTheta;
+
+        public BanditSelection(String voucherCode, double voucherCost, double expectedValue, double upliftTheta) {
+            this.voucherCode = voucherCode;
+            this.voucherCost = voucherCost;
+            this.expectedValue = expectedValue;
+            this.upliftTheta = upliftTheta;
+        }
+    }
+
+    public static double computeExpectedValue(double pAbandon, double thetaSample, double cartValue, double marginRate, double voucherCost) {
+        return (pAbandon * thetaSample * cartValue * marginRate) - voucherCost;
+    }
+
+    void setTestDependencies(JedisPool pool, Random customRng, ObjectMapper objectMapper) {
+        this.jedisPool = pool;
+        this.rng = (customRng != null) ? customRng : new Random(42L);
+        this.mapper = (objectMapper != null) ? objectMapper : new ObjectMapper();
+    }
+
+    double getMaxEffectiveThreshold() {
+        return maxEffectiveThreshold;
+    }
+
+    long getCooldownSec() {
+        return cooldownSec;
+    }
+
     @Override
     public void prepare(Map<String, Object> topoConf, TopologyContext context, OutputCollector collector) {
         this.collector = collector;
-        String redisHost = (String) topoConf.getOrDefault("redis.host", "localhost");
-        this.jedisPool = new JedisPool(redisHost, 6379);
-        this.mapper = new ObjectMapper();
-        this.rng = new Random();
+        if (this.jedisPool == null) {
+            this.jedisPool = ScoringBolt.createConfiguredJedisPool(topoConf);
+        }
+        if (this.mapper == null) {
+            this.mapper = new ObjectMapper();
+        }
+        if (this.rng == null) {
+            this.rng = new Random();
+        }
 
-        this.mode = (String) topoConf.getOrDefault("decision.mode", "active");
+        this.mode = String.valueOf(topoConf.getOrDefault("decision.mode", "active"));
         if (topoConf.containsKey("decision.holdout_ratio")) {
-            this.holdoutRatio = ((Number) topoConf.get("decision.holdout_ratio")).doubleValue();
+            this.holdoutRatio = Double.parseDouble(String.valueOf(topoConf.get("decision.holdout_ratio")));
+        }
+        if (topoConf.containsKey("decision.max_effective_threshold")) {
+            this.maxEffectiveThreshold = Double.parseDouble(String.valueOf(topoConf.get("decision.max_effective_threshold")));
+        }
+        if (topoConf.containsKey("decision.cooldown_sec")) {
+            this.cooldownSec = Long.parseLong(String.valueOf(topoConf.get("decision.cooldown_sec")));
         }
         if (topoConf.containsKey("decision.require_above_threshold")) {
             this.requireAboveThreshold = Boolean.parseBoolean(String.valueOf(topoConf.get("decision.require_above_threshold")));
         }
 
-        // Khởi tạo trạng thái mặc định cho các cánh tay Bandit trong Redis nếu chưa có
         try (Jedis jedis = jedisPool.getResource()) {
             for (BanditArm arm : ARMS) {
                 jedis.hsetnx("bandit_arms_pulls", arm.code, String.valueOf((long) (arm.priorAlpha + arm.priorBeta)));
                 jedis.hsetnx("bandit_arms_alpha", arm.code, String.valueOf((long) arm.priorAlpha));
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("[DECISION INIT WARN] Không thể khởi tạo prior Bandit lên Redis lúc prepare: {}", e.getMessage());
         }
 
-        System.out.println("[DECISION BANDIT READY] Task " + context.getThisTaskId() + " mode=" + mode + ", holdoutRatio=" + holdoutRatio);
+        int tid = (context != null) ? context.getThisTaskId() : 0;
+        LOG.info("[DECISION BANDIT READY] Task {} mode={}, holdoutRatio={}, maxEffectiveThreshold={}, cooldownSec={}",
+                tid, mode, holdoutRatio, maxEffectiveThreshold, cooldownSec);
     }
 
     private double userBucket(String userId) {
         if (userId != null && (userId.startsWith("usr_") || userId.contains("hesitant") || userId.contains("demo"))) {
-            // Đảm bảo tài khoản trên trình duyệt demo luôn nằm trong nhóm Treatment (không bị chặn bởi holdout ngẫu nhiên)
             return 0.85;
         }
         int h = (userId != null ? userId.hashCode() : 0) & 0x7fffffff;
         return (h % 1000) / 1000.0;
     }
 
-    /**
-     * Thuật toán Contextual Bandit (Thompson Sampling + LinUCB exploration bonus)
-     * tìm cánh tay tối đa hóa Expected Value: EV(a) = p * uplift(a, x) * cart_value * margin - cost(a)
-     */
-    private BanditSelection selectOptimalArmBandit(Jedis jedis, int cartValue, double pAbandon, double marginRate, double idleS) {
-        Map<String, String> pullsMap = new HashMap<>();
-        Map<String, String> alphaMap = new HashMap<>();
+    private double sampleArmTheta(BanditArm arm, Map<String, String> pullsMap, Map<String, String> alphaMap, long totalPulls, int cartValue) {
+        double pulls = arm.priorAlpha + arm.priorBeta;
+        double successes = arm.priorAlpha;
         try {
-            pullsMap = jedis.hgetAll("bandit_arms_pulls");
-            alphaMap = jedis.hgetAll("bandit_arms_alpha");
-        } catch (Exception ignored) {
+            if (pullsMap != null && pullsMap.containsKey(arm.code)) {
+                pulls = Math.max(1.0, Double.parseDouble(pullsMap.get(arm.code)));
+            }
+            if (alphaMap != null && alphaMap.containsKey(arm.code)) {
+                successes = Math.max(1.0, Double.parseDouble(alphaMap.get(arm.code)));
+            }
+        } catch (Exception e) {
+            LOG.warn("[BANDIT PARSE WARN] Dữ liệu Redis cho arm {} không hợp lệ: {}", arm.code, e.getMessage());
         }
 
-        String bestCode = "GIAM50K";
-        double bestEv = -1e9;
-        double bestCost = 50000;
+        double meanRate = Math.min(0.95, successes / pulls);
+        double ucbBonus = Math.sqrt(2.0 * Math.log(totalPulls + 1.0) / pulls) * 0.15;
+        double noise = (rng != null)
+                ? rng.nextGaussian() * Math.sqrt((meanRate * (1.0 - meanRate)) / (pulls + 1.0)) * 0.25
+                : 0.0;
+
+        double ratioDiscount = arm.costVnd / Math.max(1.0, cartValue);
+        double contextBoost = (ratioDiscount >= 0.03 && ratioDiscount <= 0.12) ? 0.18 : 0.05;
+        return Math.min(1.0, Math.max(0.35, meanRate + ucbBonus + noise + contextBoost));
+    }
+
+    BanditSelection evaluateBanditArms(Map<String, String> pullsMap, Map<String, String> alphaMap,
+                                         int cartValue, double pAbandon, double marginRate, double idleS) {
+        String bestCode = null;
+        double bestEv = -Double.MAX_VALUE;
+        double bestCost = 20000;
         double bestTheta = 0.65;
 
         long totalPulls = 1;
-        for (String v : pullsMap.values()) {
-            try { totalPulls += Long.parseLong(v); } catch (Exception ignored) {}
+        if (pullsMap != null) {
+            for (String v : pullsMap.values()) {
+                try {
+                    totalPulls += Long.parseLong(v);
+                } catch (Exception ignored) {
+                }
+            }
         }
 
         for (BanditArm arm : ARMS) {
             if (cartValue < arm.minCartVnd) continue;
 
-            double pulls = arm.priorAlpha + arm.priorBeta;
-            double successes = arm.priorAlpha;
-            try {
-                if (pullsMap.containsKey(arm.code)) pulls = Math.max(1.0, Double.parseDouble(pullsMap.get(arm.code)));
-                if (alphaMap.containsKey(arm.code)) successes = Math.max(1.0, Double.parseDouble(alphaMap.get(arm.code)));
-            } catch (Exception ignored) {}
-
-            double meanRate = Math.min(0.95, successes / pulls);
-            // UCB + Gaussian Thompson exploration term
-            double ucbBonus = Math.sqrt(2.0 * Math.log(totalPulls + 1.0) / pulls) * 0.15;
-            double noise = rng.nextGaussian() * Math.sqrt((meanRate * (1.0 - meanRate)) / (pulls + 1.0)) * 0.25;
-
-            // Contextual boost: giỏ hàng lớn + đang do dự lâu cần mức chiết khấu tương xứng
-            double ratioDiscount = arm.costVnd / Math.max(1.0, cartValue);
-            double contextBoost = (ratioDiscount >= 0.03 && ratioDiscount <= 0.12) ? 0.18 : 0.05;
-            double thetaHat = Math.min(1.0, Math.max(0.35, meanRate + ucbBonus + noise + contextBoost));
-
-            double candidateEv = (pAbandon * thetaHat * cartValue * marginRate) - arm.costVnd;
+            double thetaSample = sampleArmTheta(arm, pullsMap, alphaMap, totalPulls, cartValue);
+            double candidateEv = computeExpectedValue(pAbandon, thetaSample, cartValue, marginRate, arm.costVnd);
             if (candidateEv > bestEv) {
                 bestEv = candidateEv;
                 bestCode = arm.code;
                 bestCost = arm.costVnd;
-                bestTheta = thetaHat;
+                bestTheta = thetaSample;
             }
         }
 
-        // Nếu chưa có arm nào khớp (giỏ rất nhỏ), dùng GIAM20K
-        if (bestEv <= -1e8) {
-            bestCode = "GIAM20K";
-            bestCost = 20000;
-            bestEv = (pAbandon * cartValue * marginRate) - 20000;
-            bestTheta = 0.60;
+        // Nhánh fallback khi giỏ hàng nhỏ hơn ngưỡng tối thiểu của mọi cánh tay: vẫn áp dụng đầy đủ thetaSample
+        if (bestCode == null) {
+            BanditArm fallbackArm = ARMS[0];
+            double thetaSample = sampleArmTheta(fallbackArm, pullsMap, alphaMap, totalPulls, cartValue);
+            bestCode = fallbackArm.code;
+            bestCost = fallbackArm.costVnd;
+            bestTheta = thetaSample;
+            bestEv = computeExpectedValue(pAbandon, thetaSample, cartValue, marginRate, fallbackArm.costVnd);
         }
 
         return new BanditSelection(bestCode, bestCost, bestEv, bestTheta);
     }
 
-    private static class BanditSelection {
-        final String voucherCode;
-        final double voucherCost;
-        final double expectedValue;
-        final double upliftTheta;
-
-        BanditSelection(String voucherCode, double voucherCost, double expectedValue, double upliftTheta) {
-            this.voucherCode = voucherCode;
-            this.voucherCost = voucherCost;
-            this.expectedValue = expectedValue;
-            this.upliftTheta = upliftTheta;
-        }
+    private BanditSelection selectOptimalArmBandit(Jedis jedis, int cartValue, double pAbandon, double marginRate, double idleS) {
+        Map<String, String> pullsMap = jedis.hgetAll("bandit_arms_pulls");
+        Map<String, String> alphaMap = jedis.hgetAll("bandit_arms_alpha");
+        return evaluateBanditArms(pullsMap, alphaMap, cartValue, pAbandon, marginRate, idleS);
     }
 
     @Override
@@ -189,8 +234,7 @@ public class DecisionBolt extends BaseRichBolt {
         double marginRate = input.getDoubleByField("margin_rate");
         String trigger = input.getStringByField("trigger");
 
-        // Ngưỡng thực tế cho can thiệp EV dương là 0.40
-        double effectiveThreshold = Math.min(threshold, 0.40);
+        double effectiveThreshold = Math.min(threshold, this.maxEffectiveThreshold);
 
         String decision = "skip";
         String reason = "default";
@@ -199,46 +243,48 @@ public class DecisionBolt extends BaseRichBolt {
         String dedupKey = "intervention_done:" + userId + "|" + sessionId;
         String activeArmKey = "bandit_active_arm:" + userId + "|" + sessionId;
 
-        BanditSelection bandit = new BanditSelection("GIAM50K", 50000, (p * cartValue * marginRate) - 50000, 0.70);
+        BanditSelection bandit;
 
         try (Jedis jedis = jedisPool.getResource()) {
             jedis.hincrBy("pipeline_stage_counters", "decisions_evaluated", 1);
             bandit = selectOptimalArmBandit(jedis, cartValue, p, marginRate, idleS);
             double ev = bandit.expectedValue;
-            boolean alreadyIntervened = jedis.exists(dedupKey);
 
             if ("checkout".equals(trigger)) {
                 decision = "skip";
                 reason = "checked_out";
-            } else if (alreadyIntervened) {
-                decision = "skip";
-                reason = "cooldown_dedup";
             } else if (p < effectiveThreshold && requireAboveThreshold) {
                 decision = "skip";
                 reason = "below_threshold";
             } else if (ev <= 0) {
                 decision = "skip";
                 reason = "negative_ev";
-            } else if (inHoldout) {
-                decision = "holdout";
-                reason = "ab_control_group";
-                jedis.setex(dedupKey, cooldownSec, "holdout");
-                jedis.hincrBy("decision_counters", "holdout", 1);
-            } else if ("shadow".equalsIgnoreCase(mode)) {
-                decision = "shadow";
-                reason = "shadow_mode_logging";
-                jedis.setex(dedupKey, cooldownSec, "shadow");
-                jedis.hincrBy("decision_counters", "shadow_would_fire", 1);
             } else {
-                decision = "intervene";
-                reason = "bandit_ev_optimal";
-                shouldIntervene = true;
-                jedis.setex(dedupKey, cooldownSec, "intervened");
-                jedis.setex(activeArmKey, 1800L, bandit.voucherCode);
-                jedis.hincrBy("decision_counters", "intervened", 1);
-                jedis.hincrBy("bandit_arms_pulls", bandit.voucherCode, 1);
-                if (itemCount > 0 && productId != null && !productId.isEmpty()) {
-                    jedis.hincrBy("realtime_product_abandon_count", productId, 1);
+                String candidateStatus = inHoldout ? "holdout" : ("shadow".equalsIgnoreCase(mode) ? "shadow" : "intervened");
+                // Lệnh nguyên tử SET NX EX thay thế cặp exists + setex để chống race condition phát trùng voucher
+                String lockResult = jedis.set(dedupKey, candidateStatus, SetParams.setParams().nx().ex(cooldownSec));
+
+                if (!"OK".equals(lockResult)) {
+                    decision = "skip";
+                    reason = "cooldown_dedup";
+                } else if (inHoldout) {
+                    decision = "holdout";
+                    reason = "ab_control_group";
+                    jedis.hincrBy("decision_counters", "holdout", 1);
+                } else if ("shadow".equalsIgnoreCase(mode)) {
+                    decision = "shadow";
+                    reason = "shadow_mode_logging";
+                    jedis.hincrBy("decision_counters", "shadow_would_fire", 1);
+                } else {
+                    decision = "intervene";
+                    reason = "bandit_ev_optimal";
+                    shouldIntervene = true;
+                    jedis.setex(activeArmKey, 1800L, bandit.voucherCode);
+                    jedis.hincrBy("decision_counters", "intervened", 1);
+                    jedis.hincrBy("bandit_arms_pulls", bandit.voucherCode, 1);
+                    if (itemCount > 0 && productId != null && !productId.isEmpty()) {
+                        jedis.hincrBy("realtime_product_abandon_count", productId, 1);
+                    }
                 }
             }
 
@@ -257,7 +303,7 @@ public class DecisionBolt extends BaseRichBolt {
             logEntry.put("decision_status", decision);
             logEntry.put("reason", reason);
             logEntry.put("trigger", trigger);
-            logEntry.put("action", trigger.replace("event_", ""));
+            logEntry.put("action", trigger != null ? trigger.replace("event_", "") : "");
             logEntry.put("bandit_arm", bandit.voucherCode);
             logEntry.put("bandit_theta", Math.round(bandit.upliftTheta * 1000.0) / 1000.0);
             logEntry.put("idle_s", Math.round(idleS * 10.0) / 10.0);
@@ -268,20 +314,32 @@ public class DecisionBolt extends BaseRichBolt {
                 jedis.lpush("decision_log", logJson);
                 jedis.ltrim("decision_log", 0, 499);
                 jedis.publish("decision_stream", logJson);
-            } catch (Exception ignore) {
+            } catch (Exception logEx) {
+                LOG.warn("[DECISION LOG WARN] Lỗi ghi decision_log cho user={}: {}", userId, logEx.getMessage());
             }
         } catch (Exception e) {
-            System.err.println("[DECISION WARN] Redis lỗi: " + e.getMessage());
+            LOG.error("[DECISION REDIS ERROR] Thất bại khi xử lý tuple user={} session={}, gọi collector.fail(): {}",
+                    userId, sessionId, e.getMessage());
+            collector.reportError(e);
+            collector.fail(input);
+            return;
         }
 
         if (shouldIntervene) {
-            collector.emit(new Values(
+            collector.emit(input, new Values(
                     userId, sessionId, productId, priceVnd, cartValue,
                     bandit.voucherCode, p, modelId, bandit.expectedValue, decision, reason
             ));
         }
 
         collector.ack(input);
+    }
+
+    @Override
+    public void cleanup() {
+        if (jedisPool != null && !jedisPool.isClosed()) {
+            jedisPool.close();
+        }
     }
 
     @Override

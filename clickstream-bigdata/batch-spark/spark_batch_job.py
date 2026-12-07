@@ -15,16 +15,42 @@ Quy trình 5 bước chuẩn mực theo yêu cầu học phần:
 """
 
 import math
+import os
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-HDFS_PATH = "hdfs://localhost:9000/clickstream/logs"
-LOCAL_BRONZE_FALLBACK = "runtime/lakehouse/bronze_events/*.jsonl"
-JDBC_URL = "jdbc:sqlserver://localhost:14333;databaseName=ClickstreamDB;encrypt=false;trustServerCertificate=true"
+
+def _load_env_file():
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if not os.path.exists(env_path):
+        return
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and k not in os.environ:
+                os.environ[k] = v
+
+
+_load_env_file()
+
+HDFS_PATH = os.environ.get("HDFS_PATH", "hdfs://localhost:9000/clickstream/logs")
+LOCAL_BRONZE_FALLBACK = os.environ.get("LOCAL_BRONZE_FALLBACK", "runtime/lakehouse/bronze_events/*.jsonl")
+MSSQL_HOST = os.environ.get("MSSQL_HOST", "localhost")
+MSSQL_PORT = os.environ.get("MSSQL_PORT", "14333")
+MSSQL_DB = os.environ.get("MSSQL_DB", "ClickstreamDB")
+MSSQL_USER = os.environ.get("MSSQL_USER", "sa")
+MSSQL_PASSWORD = os.environ.get("MSSQL_SA_PASSWORD", "")
+
+JDBC_URL = f"jdbc:sqlserver://{MSSQL_HOST}:{MSSQL_PORT};databaseName={MSSQL_DB};encrypt=false;trustServerCertificate=true"
 DB_PROPERTIES = {
-    "user": "sa",
-    "password": "BigData@2026Password",
+    "user": MSSQL_USER,
+    "password": MSSQL_PASSWORD,
     "driver": "com.microsoft.sqlserver.jdbc.SQLServerDriver"
 }
 ABANDON_TIMEOUT_SEC = 15

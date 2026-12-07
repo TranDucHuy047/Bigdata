@@ -1,17 +1,49 @@
 {
-  "prauc_ml": 0.9655,
-  "rocauc_ml": 0.8995,
-  "prauc_rule": 0.9212,
-  "rocauc_rule": 0.7476,
-  "precision_at_20": 0.993,
-  "recall_at_20": 0.256,
-  "waste_rate_ml": 0.083,
+  "prauc_ml": 0.9627,
+  "rocauc_ml": 0.8932,
+  "prauc_rule": 0.9095,
+  "rocauc_rule": 0.736,
+  "accuracy": 0.8644,
+  "precision": 0.8727,
+  "recall": 0.9646,
+  "f1_score": 0.9164,
+  "brier_uncalibrated": 0.10562,
+  "brier_calibrated": 0.10046,
+  "train_serving_max_skew": 1.8e-06,
+  "cv_metrics": {
+    "n_splits": 4,
+    "mean_prauc": 0.9639,
+    "mean_rocauc": 0.9017
+  },
+  "psi_drift": 0.013,
+  "feature_drift": {
+    "per_feature_psi": {
+      "cart_value_log": 0.0169,
+      "remove_ratio": 0.0014,
+      "n_view_after_add": 0.0057,
+      "idle_s": 0.0011,
+      "dwell_avg_s": 0.027,
+      "is_mobile": 0.0257,
+      "ref_ads": 0.0287,
+      "hist_conv_rate": 0.1295
+    },
+    "max_feature_psi": 0.1295,
+    "drifted_features": [
+      "hist_conv_rate"
+    ]
+  },
+  "data_meta": {
+    "data_source": "hybrid",
+    "lakehouse_rows": 152,
+    "sim_rows": 101250,
+    "total_rows": 101402
+  },
+  "waste_rate_ml": 0.081,
   "waste_rate_rule": 0.371,
   "ab_test": {
     "cr_treatment": 0.5711,
     "cr_control": 0.4501,
     "uplift_pct": 12.1,
     "cost_per_incremental_vnd": 112963.0
-  },
-  "psi_drift": 0.0089
+  }
 }

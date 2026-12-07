@@ -178,25 +178,61 @@ Thực thi tại [`batch-spark/spark_batch_job.py`](file:///d:/D/BigData/clickst
 
 ---
 
-## 7. HƯỚNG DẪN CÀI ĐẶT & VẬN HÀNH HỆ THỐNG
+## 7. HƯỚNG DẪN CÀI ĐẶT, CẤU HÌNH MÔI TRƯỜNG & VẬN HÀNH HỆ THỐNG
 
-### 7.1. Khởi động nhanh toàn bộ hệ thống bằng 1-Click Script
+### 7.1. Cấu hình biến môi trường (`.env`)
+Toàn bộ thông tin kết nối và mật khẩu dịch vụ (MinIO, SQL Server, Grafana, Redis, Kafka, Rate Limit, Storm Decision Threshold) được tách hoàn toàn khỏi mã nguồn:
+```powershell
+cd d:\D\BigData\clickstream-bigdata
+Copy-Item .env.example .env
+# Chỉnh sửa các mật khẩu MINIO_ROOT_PASSWORD, MSSQL_SA_PASSWORD, GF_SECURITY_ADMIN_PASSWORD, REDIS_PASSWORD trong .env
+```
+
+### 7.2. Thống nhất Kiến trúc Triển khai (Kafka KRaft & 2 Chế độ Storm)
+1. **Apache Kafka (KRaft Mode ở cả Native & Docker):**
+   * **Chế độ Native Windows:** Chạy `tools/kafka` với [`config/kafka-kraft.properties`](file:///d:/D/BigData/clickstream-bigdata/config/kafka-kraft.properties) (không dùng ZooKeeper).
+   * **Chế độ Docker (`docker-compose.yml`):** Sử dụng image chính thức `apache/kafka:3.9.0` chạy **KRaft Mode** (broker + controller nội tại, không phụ thuộc ZooKeeper).
+2. **Hai chế độ vận hành Apache Storm:**
+   * **Chế độ 1 — Native `LocalCluster` (khuyên dùng cho Demo & Dev):** Chạy tự động qua `.\start_all.ps1` (không truyền tham số CLI cho `ClickstreamTopology`). Toàn bộ 5 Bolts chạy trong 1 JVM, kết nối `localhost:9092` (Kafka KRaft) và `localhost:6379` (Redis), không cần khởi chạy ZooKeeper hay Storm Docker.
+   * **Chế độ 2 — Distributed Docker Cluster:** Chạy qua `docker compose up -d` (`storm-nimbus` + `storm-supervisor` + `storm-ui`), kết nối tới `zookeeper` nội bộ dành riêng cho điều phối cụm Storm 2.5.0, sau đó submit file JAR với tham số tên Topology (`ClickstreamTopology clickstream-prod`).
+
+### 7.3. Khởi động nhanh Native Pipeline (1-Click Script)
 ```powershell
 cd d:\D\BigData\clickstream-bigdata
 .\start_all.ps1
 ```
 *(Hoặc nhấp đúp vào file `start_all.bat`)*. Hệ thống sẽ tự động khởi chạy 4 dịch vụ cốt lõi:
 1. **Redis Server** (Port `6379`)
-2. **Apache Kafka KRaft** (Port `9092`)
-3. **Node.js Web & 3D Spatial Gateway** (Port `3000`)
+2. **Apache Kafka 3.9 KRaft** (Port `9092`)
+3. **Node.js Web Gateway & Đức Huy Tech Storefront** (Port `3000`)
 4. **Apache Storm LocalCluster Topology v3** (`ClickstreamTopology`)
 
-### 7.2. Các địa chỉ truy cập trực tiếp
-* **Cửa hàng 3D Spatial & Live Telemetry HUD:** `http://localhost:3000`
+### 7.4. Khởi động hạ tầng Docker Compose (Đầy đủ HDFS, MinIO, SQL Server, Grafana)
+```powershell
+cd d:\D\BigData\clickstream-bigdata
+docker compose --env-file .env up -d
+```
+
+### 7.5. Chạy Bộ Kiểm Thử Tự Động (Unit Tests)
+```powershell
+# 1. Java / JUnit (FeatureSpec, ScoringBolt Hot-Reload, DecisionBolt EV/Bandit & Fail Handling)
+$env:JAVA_HOME = "d:\D\BigData\clickstream-bigdata\tools\jdk8"
+.\tools\maven\bin\mvn.cmd -f storm-topology\pom.xml test
+
+# 2. Python / pytest (Train-Serving Skew, Platt Calibration, Feature PSI, Lakehouse Loader)
+python -m pytest ml\tests\test_train_model.py -v
+
+# 3. Node.js API Tests (/api/clickstream validation, rate-limit, Kafka retry/503, async write)
+cd web-realtime; npm test
+```
+
+### 7.6. Các địa chỉ truy cập trực tiếp
+* **Cửa hàng Đức Huy Tech & Live Telemetry HUD:** `http://localhost:3000`
 * **Trung tâm Báo cáo Thực nghiệm, MLOps, Bandit & 3D Topology:** `http://localhost:3000/benchmark_charts.html`
 * **Prometheus Metrics Exporter:** `http://localhost:3000/metrics/prometheus`
+* **Storm UI (khi chạy Docker Cluster):** `http://localhost:8088` | **MinIO Console:** `http://localhost:9001` | **Grafana:** `http://localhost:3001`
 
-### 7.3. Dừng toàn bộ hệ thống
+### 7.7. Dừng toàn bộ hệ thống Native
 ```powershell
 cd d:\D\BigData\clickstream-bigdata
 .\stop_all.bat

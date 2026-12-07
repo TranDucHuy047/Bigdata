@@ -36,5 +36,13 @@ Thumbs.db
 # Secrets & Local Env
 .env
 .env.local
+**/.env
+**/.env.local
+!.env.example
+!**/.env.example
 *.pem
 *.key
+
+# Kafka fallback spool runtime file
+clickstream-bigdata/runtime/lakehouse/kafka_fallback_spool.jsonl
+

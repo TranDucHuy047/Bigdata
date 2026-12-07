@@ -44,17 +44,22 @@ import org.apache.storm.tuple.Fields;
 public class ClickstreamTopology {
     public static void main(String[] args) throws Exception {
         boolean isClusterMode = (args != null && args.length > 0);
-        String kafkaBootstrap = isClusterMode ? "kafka:29092" : "localhost:9092";
-        String redisHost = isClusterMode ? "redis" : "localhost";
+        String kafkaBootstrap = envOr("KAFKA_BROKERS", isClusterMode ? "kafka:29092" : "localhost:9092");
+        String kafkaTopic = envOr("KAFKA_TOPIC", "clickstream_events");
+        String redisHost = envOr("REDIS_HOST", isClusterMode ? "redis" : "localhost");
+        int redisPort = Integer.parseInt(envOr("REDIS_PORT", "6379"));
+        String redisPassword = envOr("REDIS_PASSWORD", "");
 
-        // Chế độ quyết định (active: phát voucher thật; shadow: chạy ngầm ghi log đánh giá)
+        // Chế độ quyết định & ngưỡng cấu hình (không hardcode)
         String decisionMode = envOr("DECISION_MODE", "active");
-        String holdout = envOr("DECISION_HOLDOUT", "0.50"); // 50% session ngẫu nhiên làm A/B holdout
+        String holdout = envOr("DECISION_HOLDOUT", "0.20");
+        String maxEffectiveThreshold = envOr("DECISION_MAX_EFFECTIVE_THRESHOLD", "0.40");
+        String cooldownSec = envOr("DECISION_COOLDOWN_SEC", "600");
         String modelPath = envOr("MODEL_PATH", isClusterMode ? "/models/scoring_model.json" : "models/scoring_model.json");
 
         KafkaSpoutConfig<String, String> spoutConfig = KafkaSpoutConfig
-                .builder(kafkaBootstrap, "clickstream_events")
-                .setProp("group.id", "storm_speed_layer_group_v2")
+                .builder(kafkaBootstrap, kafkaTopic)
+                .setProp("group.id", "storm_speed_layer_group_v3")
                 .setFirstPollOffsetStrategy(FirstPollOffsetStrategy.LATEST)
                 .build();
 
@@ -79,15 +84,23 @@ public class ClickstreamTopology {
 
         Config config = new Config();
         config.put("redis.host", redisHost);
+        config.put("redis.port", redisPort);
+        if (!redisPassword.isEmpty()) {
+            config.put("redis.password", redisPassword);
+        }
         config.put("decision.mode", decisionMode);
         config.put("decision.holdout_ratio", Double.parseDouble(holdout));
+        config.put("decision.max_effective_threshold", Double.parseDouble(maxEffectiveThreshold));
+        config.put("decision.cooldown_sec", Long.parseLong(cooldownSec));
         config.put("decision.require_above_threshold", "true");
         config.put("model.path", modelPath);
         config.put("storm.metricstore.class", "org.apache.storm.metricstore.NoOpMetricStore");
         config.setNumWorkers(2);
 
-        System.out.println("[TOPOLOGY] decision.mode=" + decisionMode
-                + " holdout=" + holdout + " model.path=" + modelPath);
+        System.out.println("[TOPOLOGY] mode=" + (isClusterMode ? "Cluster" : "LocalCluster")
+                + " kafka=" + kafkaBootstrap + " redis=" + redisHost + ":" + redisPort
+                + " decision.mode=" + decisionMode + " holdout=" + holdout
+                + " maxThreshold=" + maxEffectiveThreshold + " model.path=" + modelPath);
 
         if (isClusterMode) {
             StormSubmitter.submitTopology(args[0], config, builder.createTopology());

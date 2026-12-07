@@ -1,5 +1,19 @@
 [
   {
+    "run_id": "run_1796622824",
+    "version": "hybrid-gbdt-v3-20261207-125342",
+    "algorithm": "Hybrid-GBDT-LogReg + ContextualBandit (Calibrated)",
+    "trigger_reason": "sync_trees_and_platt_calibration",
+    "prauc_ml": 0.9627,
+    "rocauc_ml": 0.8932,
+    "psi_drift": 0.013,
+    "max_feature_psi": 0.1295,
+    "trees_count": 16,
+    "calibrated": true,
+    "stage": "Production",
+    "registered_at": "2026-12-07 12:53:42"
+  },
+  {
     "run_id": "run_1793549931",
     "version": "hybrid-gbdt-v3-20261101-231851",
     "algorithm": "Hybrid-GBDT-LogReg + ContextualBandit",
