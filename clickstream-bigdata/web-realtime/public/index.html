@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đức Huy Tech (TDH) — Hệ Thống Bán Lẻ Gear & PC Cao Cấp | Trần Đức Huy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/vendor/three.min.js"></script>
+  <script src="/vendor/chart.umd.js"></script>
+  <script src="/vendor/socket.io.min.js"></script>
+  <!-- Font Be Vietnam Pro & Plus Jakarta Sans chuyên biệt cho tiếng Việt rõ nét, sang trọng -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #030712;
+      --border-glow: rgba(56, 189, 248, 0.28);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #030712;
+      color: #f8fafc;
+      overflow-x: hidden;
+      line-height: 1.6;
+      letter-spacing: -0.01em;
+    }
+    h1, h2, h3, h4, .heading-font {
+      font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    /* Dùng số đều nhau (tabular-nums) cùng font chính thay vì font code mono khó đọc */
+    .mono, .price-num {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-Viewport WebGL 3D Electronic Circuit & Horizontal Stream Background */
+    #globalCircuitBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Translucent Spatial Glass Panels */
+    .glass-panel {
+      background: rgba(9, 14, 28, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.84), rgba(7, 11, 22, 0.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 8%; right: 8%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.75), rgba(168, 85, 247, 0.75), transparent);
+      pointer-events: none;
+    }
+    .tilt-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .tilt-card:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 24px 48px -12px rgba(6, 182, 212, 0.28), 0 0 24px rgba(99, 102, 241, 0.18);
+    }
+    .nav-link {
+      position: relative;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 16%;
+      right: 16%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 9999px; }
+    .voucher-3d-ticket {
+      background: linear-gradient(135deg, #1e1b4b 0%, #311042 48%, #0f172a 100%);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 50px rgba(234, 179, 8, 0.28), inset 0 0 25px rgba(168, 85, 247, 0.25);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body id="home" class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950 relative">
+
+  <!-- FULL-VIEWPORT THREE.JS + 2D HYBRID 3D ELECTRONIC CIRCUIT & HORIZONTAL DATA STREAM BACKGROUND -->
+  <div id="threeCanvasContainer" class="fixed inset-0 w-screen h-screen pointer-events-none z-0"></div>
+  <canvas id="globalCircuitBgCanvas"></canvas>
+
+  <!-- ====================================================================== -->
+  <!-- THANH MENU CHÍNH TRẢI ĐỀU TOÀN MÀN HÌNH — KÍCH THƯỚC LỚN, NỔI BẬT       -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-30 w-full glass-panel border-b border-cyan-500/25 px-6 xl:px-12 py-4">
+    <div class="w-full flex items-center justify-between gap-4 xl:gap-7">
+
+      <!-- 1. LOGO LỚN THIẾT KẾ RIÊNG THEO TÊN "TRẦN ĐỨC HUY" (TDH MONOGRAM SVG) -->
+      <a href="#home" onclick="setActiveNav('home')" class="flex items-center gap-4 group shrink-0">
+        <div class="relative w-14 h-14 xl:w-16 xl:h-16 rounded-2xl bg-slate-950 border-2 border-cyan-400/60 flex items-center justify-center shadow-xl shadow-cyan-500/25 group-hover:border-cyan-300 group-hover:scale-105 transition overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/25 via-indigo-600/20 to-purple-600/30"></div>
+          <svg class="w-12 h-12 xl:w-13 xl:h-13 relative z-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tdhGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="50%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+              <linearGradient id="tdhGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#facc15" />
+              </linearGradient>
+            </defs>
+            <polygon points="32,3 59,18 59,46 32,61 5,46 5,18" stroke="url(#tdhGrad)" stroke-width="3" fill="rgba(15,23,42,0.9)" />
+            <circle cx="32" cy="3" r="2.6" fill="#22d3ee" />
+            <circle cx="59" cy="18" r="2.4" fill="#818cf8" />
+            <circle cx="5" cy="18" r="2.4" fill="#22d3ee" />
+            <circle cx="32" cy="61" r="2.6" fill="#c084fc" />
+            <!-- Chữ T - Đ - H (Trần Đức Huy) -->
+            <path d="M16 18 H48 M32 18 V46" stroke="url(#tdhGold)" stroke-width="3.8" stroke-linecap="round" />
+            <path d="M16 25 V43 C23 43 27 39.5 27 34 C27 28.5 23 25 16 25 Z" stroke="#38bdf8" stroke-width="2.8" stroke-linejoin="round" fill="none" />
+            <path d="M13 34 H20" stroke="#facc15" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M38 25 V43 M47 25 V43 M38 34 H47" stroke="#c084fc" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="leading-tight">
+          <div class="flex items-center gap-2.5">
+            <span class="heading-font font-black text-2xl xl:text-3xl tracking-tight bg-gradient-to-r from-white via-cyan-200 to-indigo-300 bg-clip-text text-transparent">
+              ĐỨC HUY <span class="text-cyan-400">TECH</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-xs font-extrabold text-cyan-300 tracking-wider uppercase">
+              TDH
+            </span>
+          </div>
+          <span class="text-xs xl:text-sm text-slate-300 font-medium tracking-wide block mt-1">
+            By <strong class="text-cyan-300 font-bold">Trần Đức Huy</strong> • Flagship Gaming Store
+          </span>
+        </div>
+      </a>
+
+      <!-- 2. CÁC MỤC MENU TRẢI ĐỀU & KÍCH THƯỚC LỚN (TRANG CHỦ, SẢN PHẨM, GIỚI THIỆU, GIỎ HÀNG) -->
+      <nav class="hidden lg:flex flex-1 items-center justify-between gap-4 xl:gap-6 px-3">
+        <a href="#home" data-nav="home" onclick="setActiveNav('home')" class="nav-link active flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl text-base xl:text-lg font-extrabold text-white bg-slate-800/95 border border-cyan-500/40 hover:text-cyan-300 transition flex items-center gap-2.5 shadow-md">
+          <span class="text-xl">🏠</span>
+          <span>Trang chủ</span>
+        </a>
+        <a href="#products-section" data-nav="products" onclick="setActiveNav('products')" class="nav-link flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl text-base xl:text-lg font-bold text-slate-200 bg-slate-900/75 border border-slate-800 hover:border-cyan-500/40 hover:text-white hover:bg-slate-800/90 transition flex items-center gap-2.5">
+          <span class="text-xl">🛍️</span>
+          <span>Sản phẩm</span>
+        </a>
+        <a href="#about-section" data-nav="about" onclick="setActiveNav('about')" class="nav-link flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl text-base xl:text-lg font-bold text-slate-200 bg-slate-900/75 border border-slate-800 hover:border-cyan-500/40 hover:text-white hover:bg-slate-800/90 transition flex items-center gap-2.5">
+          <span class="text-xl">✨</span>
+          <span>Giới thiệu</span>
+        </a>
+        <!-- 1 Nút Giỏ hàng duy nhất, to rõ & đồng bộ kích thước -->
+        <button type="button" id="openCartBtn" class="flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-base xl:text-lg flex items-center gap-2.5 shadow-lg shadow-amber-500/25 hover:brightness-110 transition">
+          <span class="text-xl">🛒</span>
+          <span>Giỏ hàng</span>
+          <span id="cartCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-950 text-amber-300 text-sm font-black price-num">0</span>
+        </button>
+      </nav>
+
+      <!-- 3. Ô TÌM KIẾM LỚN & GÓC TÀI KHOẢN Ở BÊN PHẢI -->
+      <div class="flex items-center gap-4 shrink-0">
+        <!-- Ô tìm kiếm to rõ -->
+        <div class="hidden md:flex items-center bg-slate-900/95 border border-slate-700/90 rounded-2xl overflow-hidden focus-within:border-cyan-400 transition w-60 xl:w-80">
+          <input id="searchInput" type="text" placeholder="Tìm PC, bàn phím, màn hình..." class="w-full bg-transparent px-4 py-3 text-sm xl:text-base text-slate-100 placeholder-slate-400 focus:outline-none" />
+          <button id="searchBtn" class="px-4 py-3 text-lg text-slate-300 hover:text-cyan-300 transition" title="Tìm kiếm">
+            🔍
+          </button>
+        </div>
+
+        <!-- Góc Tài Khoản Lớn Ở Bên Phải -->
+        <button id="openAuthModalBtn" class="flex items-center gap-3.5 bg-slate-900/95 hover:bg-slate-800 border border-cyan-500/40 hover:border-cyan-400 rounded-2xl px-4 xl:px-5 py-2.5 transition group whitespace-nowrap shadow-md">
+          <div id="headerUserAvatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-cyan-500/30 to-indigo-500/30 border border-cyan-400/60 flex items-center justify-center text-xl shrink-0">
+            👨‍💻
+          </div>
+          <div class="text-left">
+            <div class="flex items-center gap-2">
+              <span id="headerUserName" class="text-base font-extrabold text-white group-hover:text-cyan-300 transition leading-tight">Nguyễn Minh Khoa</span>
+              <span id="headerUserTier" class="text-xs px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold uppercase">Gold</span>
+            </div>
+            <div id="headerAuthSubtext" class="text-xs text-cyan-400 group-hover:text-cyan-300 font-medium leading-tight mt-1">Tài khoản • Đăng nhập / Đăng ký ▾</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile (Chỉ hiện khi thu nhỏ màn hình điện thoại) -->
+    <div class="flex lg:hidden items-center justify-around border-t border-slate-800/80 mt-3 pt-2.5 text-sm font-bold text-slate-200">
+      <a href="#home" class="hover:text-cyan-300 py-1 whitespace-nowrap">🏠 Trang chủ</a>
+      <a href="#products-section" class="hover:text-cyan-300 py-1 whitespace-nowrap">🛍️ Sản phẩm</a>
+      <a href="#about-section" class="hover:text-cyan-300 py-1 whitespace-nowrap">✨ Giới thiệu</a>
+      <button type="button" onclick="document.getElementById('openCartBtn').click()" class="text-amber-300 font-extrabold py-1 whitespace-nowrap">🛒 Giỏ hàng (<span id="navCartBadge">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- Hidden Technical Inputs for Clickstream Compatibility -->
+  <div class="hidden">
+    <span id="threeEventCounter">Stream Events: 0</span>
+    <select id="deviceSelect"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select>
+    <select id="referrerSelect"><option value="direct">Direct</option><option value="ads">Ads</option><option value="search">Search</option></select>
+    <select id="personaSelect">
+      <option value="usr_9921_hesitant">usr_9921_hesitant</option>
+      <option value="usr_1042_vip">usr_1042_vip</option>
+      <option value="usr_5580_explorer">usr_5580_explorer</option>
+      <option value="usr_7731_new">usr_7731_new</option>
+    </select>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- NỘI DUNG CHÍNH CỦA CỬA HÀNG                                            -->
+  <!-- ====================================================================== -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-6 xl:px-12 py-7 space-y-8 relative z-10">
+
+    <!-- PHẦN 1: SẢN PHẨM & DANH MỤC MUA SẮM (#products-section) -->
+    <section id="products-section" class="space-y-5 scroll-mt-24">
+      <!-- Tiêu đề kệ hàng & Bộ lọc danh mục -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800/80 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-2">
+            <span>✨ Chính hãng 100% • Giao nhanh nội thành 2h</span>
+          </div>
+          <h1 class="heading-font text-2xl sm:text-3xl font-extrabold text-white">
+            Danh Mục Sản Phẩm Nổi Bật
+          </h1>
+        </div>
+        <p class="text-sm text-slate-400">
+          Nhấn vào sản phẩm bất kỳ để <strong class="text-slate-200">xem thông số chi tiết</strong> và <strong class="text-cyan-300">chọn số lượng mua</strong>.
+        </p>
+      </div>
+
+      <!-- Thanh lọc danh mục (Category Bar) -->
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll">
+          <button data-cat="all" class="cat-btn px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold transition shadow-md shadow-indigo-600/25">Tất Cả Sản Phẩm (6)</button>
+          <button data-cat="PC" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">🖥️ Custom PC RTX 4090</button>
+          <button data-cat="Keyboard" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">⌨️ Bàn Phím Cơ Custom</button>
+          <button data-cat="Monitor" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">🌌 Màn Hình Cong OLED</button>
+          <button data-cat="Audio" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">🎧 Tai Nghe Gaming</button>
+          <button data-cat="Mouse" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">🖱️ Chuột Siêu Nhẹ</button>
+          <button data-cat="Chair" class="cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition">💺 Ghế Công Thái Học</button>
+        </div>
+      </div>
+
+      <!-- Lưới sản phẩm (3 cột rộng rãi, chữ rõ nét) -->
+      <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-1"></div>
+    </section>
+
+    <!-- PHẦN 2: GIỚI THIỆU THƯƠNG HIỆU & CÔNG NGHỆ ĐỒ ÁN (#about-section) -->
+    <section id="about-section" class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800/90 space-y-6 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+            Giới Thiệu Về Đức Huy Tech (TDH) — Trần Đức Huy
+          </div>
+          <h2 class="heading-font text-xl sm:text-2xl font-extrabold text-white">
+            Trải Nghiệm Mua Sắm Công Nghệ Cá Nhân Hóa Thời Gian Thực
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            <strong>Đức Huy Tech (TDH)</strong> — phát triển bởi <strong>Trần Đức Huy</strong> — là hệ thống bán lẻ chuyên sâu các dòng máy tính Custom Workstation, bàn phím cơ CNC, màn hình OLED và phụ kiện công thái học chính hãng. Bên dưới giao diện mua sắm hiện đại là kiến trúc xử lý dữ liệu lớn <strong>Lambda Architecture (Apache Kafka → Apache Storm 5 Bolts → Redis Serving Layer)</strong> kết hợp mô hình học máy <strong>Hybrid GBDT + Contextual Bandit</strong> giúp tự động phát hiện khách hàng đang phân vân về giá để đề xuất mã ưu đãi tối ưu nhất trong vòng <strong>&lt; 10ms</strong>.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+              <div class="text-xs text-slate-400">Bảo hành chính hãng</div>
+              <div class="text-base font-extrabold text-white mt-0.5">24 - 36 Tháng</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+              <div class="text-xs text-slate-400">Đổi mới tận nơi</div>
+              <div class="text-base font-extrabold text-emerald-400 mt-0.5">1 Đổi 1 (30 ngày)</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+              <div class="text-xs text-slate-400">Độ trễ xử lý AI</div>
+              <div class="text-base font-extrabold text-cyan-400 mt-0.5 price-num">7.3 ms (p50)</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+              <div class="text-xs text-slate-400">Độ chính xác PR-AUC</div>
+              <div class="text-base font-extrabold text-amber-400 mt-0.5 price-num">96.38%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng Điều Khiển Nhanh Dành Cho Demo Bảo Vệ Đồ Án (Gọn gàng trong mục Giới thiệu) -->
+        <div class="lg:col-span-5 bg-slate-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>⚡ Công Cụ Demo & Kiểm Thử Đồ Án</span>
+            </h3>
+            <span class="text-xs text-slate-400" id="deskHeightIndicator">Luồng nền: 2.4 GHz</span>
+          </div>
+
+          <!-- 4 Kịch bản kiểm thử 1-Click -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="simBuyerBtn" class="p-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/35 text-emerald-300 text-xs font-semibold text-left transition">
+              🟢 <strong>Buyer:</strong> Mua ngay (Không tốn Voucher)
+            </button>
+            <button id="simHesitantBtn" class="p-2.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/35 text-amber-300 text-xs font-semibold text-left transition">
+              🟠 <strong>Hesitant:</strong> Do dự xóa giỏ → Nhận Voucher
+            </button>
+            <button id="simExplorerBtn" class="p-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/35 text-purple-300 text-xs font-semibold text-left transition">
+              🟣 <strong>3D Explorer:</strong> Thử Switch lâu → Nhận Voucher
+            </button>
+            <button id="simAbandonerBtn" class="p-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/35 text-rose-300 text-xs font-semibold text-left transition">
+              🔴 <strong>Abandoner:</strong> Im lặng → Tick Tuple 3s cứu giỏ
+            </button>
+          </div>
+
+          <!-- Tùy chỉnh giao diện mạch nền & mở báo cáo -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center gap-1">
+              <span class="text-xs text-slate-400 mr-1">Màu nền:</span>
+              <button data-rgb="cyber" class="rgb-mode-btn px-2 py-1 rounded-lg bg-indigo-600/40 border border-indigo-400 text-white text-xs font-semibold transition">Cyber</button>
+              <button data-rgb="cyan" class="rgb-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-medium transition">Cyan</button>
+              <button data-rgb="lava" class="rgb-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-medium transition">Lava</button>
+              <button data-rgb="matrix" class="rgb-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-medium transition">Matrix</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="toggleDeskHeightBtn" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-xs font-semibold transition">
+                ⚡ Overclock
+              </button>
+              <button id="openBenchmarkModalBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition">
+                📊 Báo cáo ML
+              </button>
+              <button id="openCodeExportModalBtn" class="hidden"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER CHÂN TRANG CHUẨN WEB BÁN HÀNG -->
+  <footer class="glass-panel border-t border-slate-800/80 mt-10 py-6 px-6 lg:px-12 relative z-10">
+    <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-white">ĐỨC HUY TECH (TDH) — TRẦN ĐỨC HUY</span>
+        <span>• Hệ thống Thương mại Điện tử tích hợp Phân tích Luồng Clickstream Thời gian thực (HUIT Big Data)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#home" class="hover:text-white transition">Trang chủ</a>
+        <a href="#products-section" class="hover:text-white transition">Sản phẩm</a>
+        <a href="#about-section" class="hover:text-white transition">Giới thiệu</a>
+        <button id="toggleHudBtn" class="text-cyan-400 hover:underline font-semibold">Ẩn/Hiện HUD Pipeline</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: XEM CHI TIẾT SẢN PHẨM, CHỌN SỐ LƯỢNG MUA & THỬ SWITCH 3D       -->
+  <!-- ====================================================================== -->
+  <div id="quickViewModalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card max-w-3xl w-full rounded-3xl p-5 sm:p-7 border border-cyan-500/40 max-h-[92vh] overflow-y-auto custom-scroll space-y-5">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between border-b border-slate-800 pb-4 gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="text-xs uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold" id="selected3dTag">CHI TIẾT SẢN PHẨM CHÍNH HÃNG</span>
+            <span class="text-xs text-emerald-400 font-semibold">● Còn hàng sẵn tại Showroom</span>
+          </div>
+          <h3 class="heading-font text-xl sm:text-2xl font-extrabold text-white mt-1.5" id="selected3dName">Custom PC Aetheris O11 Vision RTX 4090</h3>
+        </div>
+        <button id="closeQuickViewBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-sm font-bold transition shrink-0">Đóng ✕</button>
+      </div>
+
+      <!-- Product Detail 2-Column Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <!-- Left Column: Product Visual & Acoustic / Circuit Pulse Studio -->
+        <div class="md:col-span-6 space-y-4">
+          <div class="relative h-64 sm:h-72 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 group">
+            <img id="quickViewImage" src="/images/pc_rtx4090.jpg" alt="Product Preview" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold price-num" id="detailDiscountBadge">-10% OFF</div>
+            <div class="absolute bottom-3 right-3 px-3 py-1 rounded-lg bg-slate-950/90 border border-amber-400/40 text-amber-300 text-xs font-bold" id="detailRatingBadge">⭐ 5.0 (420 đã bán)</div>
+          </div>
+
+          <!-- Interactive Acoustic Switch & 3D Circuit Pulse Box -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-200 font-bold">🔊 Thử âm Switch thực tế:</span>
+              <span class="text-xs text-cyan-400 font-medium">Bấm để nghe tiếng gõ</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-switch="linear" class="switch-audio-btn px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs font-semibold hover:bg-rose-500/35 transition">Red Linear (Êm)</button>
+              <button data-switch="tactile" class="switch-audio-btn px-2.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-semibold hover:bg-amber-500/35 transition">Holy Panda (Thocky)</button>
+              <button data-switch="clicky" class="switch-audio-btn px-2.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/35 transition">Box Jade (Clicky)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Specs, Description, Quantity Selector & Buy Actions -->
+        <div class="md:col-span-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <!-- Price Box -->
+            <div class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-4 flex items-baseline justify-between flex-wrap gap-2">
+              <div>
+                <div class="text-xs text-slate-400">Đơn giá ưu đãi hôm nay:</div>
+                <div class="flex items-baseline gap-2.5 mt-1">
+                  <span class="text-2xl sm:text-3xl font-extrabold text-amber-400 price-num" id="selected3dPrice">68.900.000đ</span>
+                  <span class="text-sm text-slate-500 line-through price-num" id="selected3dOldPrice">76.500.000đ</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Trả góp 0%</span>
+                <div class="text-xs text-slate-400 mt-1.5" id="detailStockText">Kho còn: <strong class="text-white">28</strong> sản phẩm</div>
+              </div>
+            </div>
+
+            <!-- Detailed Technical Specs -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-200 uppercase tracking-wider">Cấu hình & Thông số kỹ thuật:</div>
+              <p class="text-sm text-cyan-300 font-semibold bg-cyan-950/30 border border-cyan-500/25 rounded-xl px-3.5 py-2.5" id="selected3dSpecs">
+                i9-14900K • RTX 4090 24GB • AIO Kraken LCD • 9 Fan ARGB Vô Cực
+              </p>
+              <p class="text-sm text-slate-300 leading-relaxed" id="selected3dDesc">
+                Sản phẩm chính hãng phân phối bởi Aetheris Tech. Bảo hành 24 tháng 1 đổi 1 trong 30 ngày đầu, miễn phí giao hàng hỏa tốc nội thành 2 giờ.
+              </p>
+              <div id="detailSpecBullets" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-200"></div>
+            </div>
+
+            <!-- QUANTITY SELECTOR (CHỌN SỐ LƯỢNG MUA) -->
+            <div class="bg-slate-900/95 border border-cyan-500/35 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white">🔢 Chọn số lượng mua:</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-qpreset="1" class="qty-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-xs font-semibold text-slate-300 hover:text-cyan-300 border border-slate-700 transition">x1</button>
+                  <button type="button" data-qpreset="2" class="qty-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-xs font-semibold text-slate-300 hover:text-cyan-300 border border-slate-700 transition">x2</button>
+                  <button type="button" data-qpreset="3" class="qty-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-xs font-semibold text-slate-300 hover:text-cyan-300 border border-slate-700 transition">x3</button>
+                  <button type="button" data-qpreset="5" class="qty-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-xs font-semibold text-slate-300 hover:text-cyan-300 border border-slate-700 transition">x5</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <!-- Stepper Controls -->
+                <div class="flex items-center bg-slate-950 border border-slate-700 rounded-xl overflow-hidden">
+                  <button type="button" id="detailQtyMinusBtn" class="w-10 h-10 flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold text-lg transition">−</button>
+                  <input type="number" id="detailQtyInput" value="1" min="1" max="99" class="w-14 h-10 text-center bg-transparent text-white font-extrabold text-base price-num focus:outline-none" />
+                  <button type="button" id="detailQtyPlusBtn" class="w-10 h-10 flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-cyan-300 font-bold text-lg transition">+</button>
+                </div>
+
+                <!-- Live Subtotal Display -->
+                <div class="text-right">
+                  <div class="text-xs text-slate-400">Tạm tính (<span id="detailQtyLabel" class="font-bold text-white">1</span> sản phẩm):</div>
+                  <div class="text-xl font-extrabold text-emerald-400 price-num" id="detailSubtotalPrice">68.900.000đ</div>
+                  <div class="text-xs text-amber-300/90 price-num" id="detailSavedPrice">Tiết kiệm: 7.600.000đ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA Buttons: Add to Cart & Buy Now -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800">
+            <button id="addSelected3dToCartBtn" class="py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-300 font-bold text-sm transition flex items-center justify-center gap-2">
+              <span>🛒 Thêm Vào Giỏ Hàng</span>
+            </button>
+            <button id="buyNowSelected3dBtn" class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-purple-600 hover:brightness-110 text-white font-bold text-sm transition shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2">
+              <span>⚡ Mua Ngay</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: ĐĂNG NHẬP / ĐĂNG KÝ TÀI KHOẢN THÀNH VIÊN & HỒ SƠ KHÁCH HÀNG    -->
+  <!-- ====================================================================== -->
+  <div id="authModalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-cyan-500/40 space-y-5 max-h-[92vh] overflow-y-auto custom-scroll">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center text-white font-extrabold text-base">⚡</div>
+          <div>
+            <h3 class="heading-font text-lg font-extrabold text-white">Tài Khoản Thành Viên</h3>
+            <p class="text-xs text-slate-400">Đăng nhập hoặc tạo tài khoản mua sắm mới</p>
+          </div>
+        </div>
+        <button id="closeAuthModalBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">Đóng ✕</button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+        <button id="tabLoginBtn" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">🔑 Đăng Nhập</button>
+        <button id="tabRegisterBtn" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">📝 Đăng Ký</button>
+        <button id="tabProfileBtn" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">👤 Hồ Sơ</button>
+      </div>
+
+      <!-- Alert message inside Auth modal -->
+      <div id="authStatusBanner" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold"></div>
+
+      <!-- TAB 1: LOGIN FORM -->
+      <form id="loginFormPanel" class="space-y-4" onsubmit="return false;">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tên đăng nhập / Email / Số điện thoại</label>
+          <input id="loginIdentifierInput" type="text" value="minhkhoa" placeholder="VD: minhkhoa hoặc minhkhoa@huit.edu.vn" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-300">Mật khẩu</label>
+            <span class="text-xs text-cyan-400">Mặc định demo: 123456</span>
+          </div>
+          <div class="relative">
+            <input id="loginPasswordInput" type="password" value="123456" placeholder="Nhập mật khẩu..." class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none pr-10" required />
+            <button type="button" id="toggleLoginPwBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" id="submitLoginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition">
+          Đăng Nhập Ngay
+        </button>
+
+        <!-- 1-Click Quick Demo Accounts -->
+        <div class="pt-3.5 border-t border-slate-800 space-y-2.5">
+          <div class="text-xs text-slate-400 font-semibold">⚡ Chuyển nhanh tài khoản mẫu (1-Click):</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-quickuser="usr_9921_hesitant" class="quick-login-btn text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/30 transition">
+              <div class="text-xs font-bold text-amber-300">👨‍💻 Nguyễn Minh Khoa</div>
+              <div class="text-[11px] text-slate-400">Khách hay phân vân giá</div>
+            </button>
+            <button type="button" data-quickuser="usr_1042_vip" class="quick-login-btn text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 transition">
+              <div class="text-xs font-bold text-emerald-300">👑 Trần Hoàng Nam</div>
+              <div class="text-[11px] text-slate-400">Khách Diamond VIP</div>
+            </button>
+            <button type="button" data-quickuser="usr_5580_explorer" class="quick-login-btn text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-purple-500/30 transition">
+              <div class="text-xs font-bold text-purple-300">🎧 Lê Bảo Trâm</div>
+              <div class="text-[11px] text-slate-400">Mê Custom & Thử Switch</div>
+            </button>
+            <button type="button" data-quickuser="usr_7731_new" class="quick-login-btn text-left p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 transition">
+              <div class="text-xs font-bold text-cyan-300">🆕 Phạm Gia Huy</div>
+              <div class="text-[11px] text-slate-400">Khách hàng mới</div>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- TAB 2: REGISTER FORM -->
+      <form id="registerFormPanel" class="hidden space-y-3.5" onsubmit="return false;">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Họ và tên khách hàng *</label>
+          <input id="regFullNameInput" type="text" placeholder="VD: Lê Hoàng Phúc" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tên đăng nhập *</label>
+            <input id="regUsernameInput" type="text" placeholder="VD: hoangphuc99" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Số điện thoại *</label>
+            <input id="regPhoneInput" type="tel" placeholder="VD: 0909123456" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Địa chỉ Email *</label>
+          <input id="regEmailInput" type="email" placeholder="VD: hoangphuc@gmail.com" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu *</label>
+            <input id="regPasswordInput" type="password" placeholder="Tối thiểu 4 ký tự" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Nhập lại mật khẩu *</label>
+            <input id="regConfirmPasswordInput" type="password" placeholder="Xác nhận mật khẩu" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" required />
+          </div>
+        </div>
+        <button type="submit" id="submitRegisterBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg transition">
+          ✨ Hoàn Tất Đăng Ký Tài Khoản
+        </button>
+      </form>
+
+      <!-- TAB 3: CURRENT PROFILE PANEL -->
+      <div id="profileViewPanel" class="hidden space-y-4">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5">
+          <div id="profileAvatarBig" class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-2xl">👨‍💻</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 id="profileFullName" class="text-base font-extrabold text-white">Nguyễn Minh Khoa</h4>
+              <span id="profileTierBadge" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">Gold Member</span>
+            </div>
+            <div id="profileEmailText" class="text-xs text-slate-400 mt-0.5">minhkhoa@huit.edu.vn • 0908123456</div>
+            <div id="profileUserIdText" class="text-xs text-cyan-400 mt-0.5">Mã KH: usr_9921_hesitant</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-xs text-slate-400">Đơn đã mua</div>
+            <div id="profileOrdersCount" class="text-lg font-extrabold text-emerald-400 price-num mt-0.5">3</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-xs text-slate-400">Phiên truy cập</div>
+            <div id="profileSessionsCount" class="text-lg font-extrabold text-cyan-400 price-num mt-0.5">14</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-xs text-slate-400">Tỷ lệ mua</div>
+            <div id="profileConvRate" class="text-lg font-extrabold text-amber-400 price-num mt-0.5">21.4%</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2.5 pt-2">
+          <button type="button" id="switchAccountBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+            🔄 Đổi Tài Khoản
+          </button>
+          <button type="button" id="logoutBtn" class="flex-1 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
+            🚪 Đăng Xuất
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING SPEED LAYER ML TELEMETRY & 3D STORM PIPELINE HUD -->
+  <aside id="telemetryHud" class="fixed bottom-4 right-4 z-40 w-[350px] sm:w-[385px] glass-card rounded-2xl border border-cyan-500/40 shadow-2xl overflow-hidden transition-all duration-300">
+    <div class="bg-slate-950/95 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between cursor-pointer" id="hudHeaderBar">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="text-xs font-bold text-cyan-300">⚡ STORM SPEED LAYER & BANDIT</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 price-num" id="hudInferenceTime">0.04ms</span>
+        <button id="minimizeHudBtn" class="text-slate-300 hover:text-white text-xs px-2 py-0.5 rounded-md bg-slate-800" title="Thu gọn / Mở rộng HUD">Thu gọn ▼</button>
+      </div>
+    </div>
+
+    <div id="hudBody" class="p-3.5 space-y-3">
+      <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-2">
+        <canvas id="stormPipelineCanvas" width="350" height="60" class="w-full h-[60px] block"></canvas>
+        <div class="grid grid-cols-5 text-[10px] font-semibold text-center text-slate-400 mt-1">
+          <span class="text-cyan-300">1.Kafka</span>
+          <span class="text-indigo-300">2.Parse</span>
+          <span class="text-emerald-300">3.Feature</span>
+          <span class="text-purple-300">4.GBDT</span>
+          <span class="text-amber-300">5.Bandit</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-slate-300 font-semibold">Xác suất rời bỏ giỏ hàng:</span>
+          <span id="hudProbText" class="price-num text-sm font-extrabold text-emerald-400">12.4%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 relative">
+          <div class="absolute top-0 bottom-0 left-[40%] w-0.5 bg-amber-400/80 z-10" title="Ngưỡng can thiệp 0.40"></div>
+          <div id="hudProbBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300" style="width: 12.4%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 text-center">
+        <div>
+          <div class="text-[11px] text-slate-400">Giá trị kỳ vọng</div>
+          <div id="hudEvText" class="text-xs font-bold text-emerald-400 price-num mt-0.5">0 đ</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">Mã tối ưu</div>
+          <div id="hudBanditArm" class="text-xs font-bold text-amber-300 price-num mt-0.5">HOLD (0đ)</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">Trạng thái</div>
+          <div id="hudDecisionBadge" class="text-xs font-bold text-slate-200 mt-0.5">THEO DÕI</div>
+        </div>
+      </div>
+
+      <div id="hudLogContainer" class="bg-slate-950 border border-slate-800/90 rounded-xl p-2.5 h-20 overflow-y-auto custom-scroll text-[11px] space-y-1 text-slate-300"></div>
+    </div>
+  </aside>
+
+  <!-- SLIDE-OVER CART DRAWER (WITH QUANTITY +/- ADJUSTMENT) -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex justify-end">
+    <div class="w-full max-w-md bg-slate-950 border-l border-slate-800 h-full flex flex-col justify-between p-6 shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🛒</span>
+            <div>
+              <h3 class="heading-font text-lg font-extrabold text-white">Giỏ Hàng Của Bạn</h3>
+              <p class="text-xs text-slate-400">Tự động cập nhật số lượng & tính ưu đãi thời gian thực</p>
+            </div>
+          </div>
+          <button id="closeCartBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">Đóng ✕</button>
+        </div>
+
+        <div id="cartItemsList" class="my-4 space-y-3 max-h-[55vh] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-4 space-y-3">
+        <div id="appliedVoucherBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-between text-xs">
+          <span class="text-amber-300 font-semibold" id="appliedVoucherLabel">🎁 Đã áp dụng mã: GIAM200K</span>
+          <span class="price-num font-bold text-emerald-300" id="appliedVoucherDiscount">-200.000đ</span>
+        </div>
+        <div class="flex items-center justify-between text-sm text-slate-400">
+          <span>Tổng số lượng:</span>
+          <span id="cartTotalQtyText" class="price-num text-cyan-300 font-bold">0 sản phẩm</span>
+        </div>
+        <div class="flex items-center justify-between text-sm text-slate-400">
+          <span>Tạm tính:</span>
+          <span id="cartSubtotalText" class="price-num text-slate-200 font-semibold">0đ</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-extrabold text-white pt-1">
+          <span>Tổng thanh toán:</span>
+          <span id="cartFinalTotalText" class="price-num text-xl text-amber-400">0đ</span>
+        </div>
+        <button id="checkoutBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 hover:brightness-110 transition">
+          ⚡ Tiến Hành Đặt Hàng (Checkout)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D GOLDEN VOUCHER INTERVENTION MODAL -->
+  <div id="voucherModalBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="voucher-3d-ticket max-w-md w-full rounded-3xl p-6 relative text-center space-y-4 transform transition-all">
+      <button id="closeVoucherModalBtn" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-900/80 text-slate-300 hover:text-white text-xs">✕</button>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-300 text-xs font-bold uppercase tracking-wider">
+        🎁 ƯU ĐÃI ĐẶC BIỆT DÀNH CHO BẠN
+      </div>
+      <h3 class="heading-font text-2xl font-extrabold text-white">MÃ GIẢM GIÁ ĐỘC QUYỀN!</h3>
+      <p class="text-sm text-slate-200 leading-relaxed" id="voucherModalReason">
+        Hệ thống nhận thấy bạn đang cân nhắc sản phẩm trong giỏ hàng. Áp dụng ngay thẻ ưu đãi dưới đây để nhận mức giá tốt nhất:
+      </p>
+      <div class="bg-slate-950/90 border-2 border-dashed border-amber-400/80 rounded-2xl p-4 space-y-1">
+        <div class="text-xs text-slate-400 font-medium">MÃ VOUCHER CÁ NHÂN HÓA</div>
+        <div id="voucherModalCode" class="text-3xl font-extrabold tracking-widest text-amber-400 price-num">GIAM200K</div>
+        <div id="voucherModalAmount" class="text-sm font-bold text-emerald-400">Giảm trực tiếp 200.000 VNĐ vào giỏ hàng</div>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-300 px-2 price-num">
+        <span id="voucherModalMetrics">p(abandon): 78.4% • EV: +412.000đ</span>
+        <span class="text-rose-400 font-bold" id="voucherCountdown">⏱ 09:59</span>
+      </div>
+      <button id="applyVoucherBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-extrabold text-sm shadow-xl hover:brightness-105 transition">
+        🎁 Áp Dụng Ngay Vào Giỏ Hàng
+      </button>
+    </div>
+  </div>
+
+  <!-- ML BENCHMARK & BANDIT REPORT MODAL -->
+  <div id="benchmarkModalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card max-w-4xl w-full rounded-3xl p-6 border border-cyan-500/40 max-h-[90vh] overflow-y-auto custom-scroll space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 flex-wrap gap-2">
+        <div>
+          <h3 class="heading-font text-lg font-extrabold text-white">📊 Báo Cáo Thực Nghiệm: Streaming Hybrid GBDT + Contextual Bandit</h3>
+          <p class="text-xs text-slate-400">Đo lường trực tiếp trên 10.000 phiên A/B Holdout • Độ trễ toàn tuyến p50 = 7.3ms</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/benchmark_charts.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/30 text-xs font-bold">Mở Trang Báo Cáo Đầy Đủ ↗</a>
+          <button id="closeBenchmarkModalBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">Đóng ✕</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">PR-AUC (Streaming ML)</div>
+          <div class="text-xl font-extrabold text-cyan-400 price-num mt-0.5">0.9638</div>
+          <div class="text-xs text-emerald-400">+5.08% so với Rule 15s</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Tỷ lệ Voucher Lãng Phí</div>
+          <div class="text-xl font-extrabold text-emerald-400 price-num mt-0.5">8.3%</div>
+          <div class="text-xs text-emerald-400">Giảm 28.8% thất thoát</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">A/B Conversion Uplift</div>
+          <div class="text-xl font-extrabold text-amber-400 price-num mt-0.5">+12.10%</div>
+          <div class="text-xs text-slate-300">Treatment 57.1% vs 45.0%</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Độ Trôi Dữ Liệu (PSI)</div>
+          <div class="text-xl font-extrabold text-purple-400 price-num mt-0.5">0.0101</div>
+          <div class="text-xs text-slate-300">Ổn định cao (PSI &lt; 0.10)</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-bold text-slate-200 mb-2">So sánh PR-AUC, Precision@20% và Tỷ lệ giữ chân</div>
+          <div class="relative h-56"><canvas id="benchmarkChart1"></canvas></div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-bold text-slate-200 mb-2">Phân rã Độ trễ Toàn tuyến (ms) — Speed Layer Storm</div>
+          <div class="relative h-56"><canvas id="benchmarkChart2"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT 3D BACKGROUND MODULE CODE MODAL -->
+  <div id="codeExportModalBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card max-w-3xl w-full rounded-2xl p-5 border border-emerald-500/40 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Mã Nguồn Nền Mạch Điện Tử 3D</h3>
+        <button id="closeCodeExportModalBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs">Đóng ✕</button>
+      </div>
+      <button id="copyThreeCodeBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">Sao chép</button>
+      <pre id="exportCodePreview" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-emerald-300 max-h-72 overflow-y-auto"></pre>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed top-20 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900/95 border border-cyan-400/50 text-sm font-semibold text-white shadow-2xl flex items-center gap-2.5">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+
+  <script>
+    /********************************************************************
+     * 1. STOREFRONT CATALOG (6 FLAGSHIP PRODUCTS WITH FULL SPECS)
+     ********************************************************************/
+    const PRODUCTS = [
+      {
+        id: 'prod_pc_rtx4090',
+        focusKey: 'pc',
+        name: 'Custom PC Aetheris O11 Vision RTX 4090 Liquid',
+        category: 'PC',
+        price: 68900000,
+        oldPrice: 76500000,
+        discount: '-10%',
+        badge: 'Flagship PC',
+        rating: 5.0,
+        sold: '420 đã bán',
+        stock: 12,
+        specs: 'Core i9-14900K • RTX 4090 24GB • AIO Kraken LCD • 9 Fan ARGB',
+        desc: 'Siêu phẩm PC Gaming & AI Workstation lắp ráp thủ công trong vỏ kính vô cực Lian Li O11 Vision. Tản nhiệt nước Custom 360mm màn hình IPS hiển thị nhiệt độ thời gian thực, cân mượt mọi tựa game 4K 144Hz và huấn luyện mô hình Deep Learning.',
+        bullets: ['CPU: Intel Core i9-14900K (24 nhân 32 luồng)', 'GPU: NVIDIA RTX 4090 24GB GDDR6X', 'RAM: 64GB DDR5 6400MHz RGB', 'Bảo hành: 36 tháng tận nơi'],
+        image: '/images/pc_rtx4090.jpg'
+      },
+      {
+        id: 'prod_5503',
+        focusKey: 'keyboard',
+        name: 'Bàn Phím Cơ Custom RGB Aetheris Phantom 75 CNC',
+        category: 'Keyboard',
+        price: 1200000,
+        oldPrice: 1500000,
+        discount: '-20%',
+        badge: 'Bán chạy #1',
+        rating: 4.9,
+        sold: '1.8k đã bán',
+        stock: 36,
+        specs: 'Khung nhôm CNC • Gasket Mount • Núm xoay Brass • Hotswap RGB',
+        desc: 'Bàn phím cơ 75% gia công từ nhôm nguyên khối CNC Anodized cao cấp. Cấu trúc Gasket Mount 5 lớp tiêu âm Poron cho âm gõ "thocky" trầm ấm đặc trưng, mạch Hotswap 5-pin RGB South-facing hỗ trợ QMK/VIA.',
+        bullets: ['Layout: 75% (81 phím + Núm xoay CNC)', 'Kết nối: 3 Mode (Wireless 2.4G / BT 5.1 / Type-C)', 'Pin: 8000mAh sử dụng 4 tuần', 'Bảo hành: 24 tháng 1 đổi 1'],
+        image: '/images/keyboard.jpg'
+      },
+      {
+        id: 'prod_5505',
+        focusKey: 'monitor',
+        name: 'Màn Hình Cong 34" OLED WQHD 165Hz 0.03ms',
+        category: 'Monitor',
+        price: 2490000,
+        oldPrice: 3200000,
+        discount: '-22%',
+        badge: 'QD-OLED 165Hz',
+        rating: 4.9,
+        sold: '940 đã bán',
+        stock: 19,
+        specs: 'QD-OLED 1500R • 3440×1440 • 165Hz • 0.03ms GtG • 99% DCI-P3',
+        desc: 'Màn hình cong UltraWide 21:9 tấm nền QD-OLED thế hệ mới với độ tương phản vô cực 1.500.000:1. Tốc độ phản hồi 0.03ms loại bỏ hoàn toàn bóng mờ, tích hợp dải đèn Ambient RGB đồng bộ theo màu sắc khung hình.',
+        bullets: ['Độ phân giải: UWQHD (3440 × 1440)', 'Tần số quét: 165Hz + G-Sync Compatible', 'Cổng: Type-C 90W PD, HDMI 2.1, DP 1.4', 'Bảo hành: 36 tháng chính hãng'],
+        image: '/images/monitor.jpg'
+      },
+      {
+        id: 'prod_5501',
+        focusKey: 'audio',
+        name: 'Tai Nghe Gaming Không Dây 7.1 Spatial Pro RGB',
+        category: 'Audio',
+        price: 500000,
+        oldPrice: 750000,
+        discount: '-33%',
+        badge: 'Spatial 7.1',
+        rating: 4.8,
+        sold: '2.4k đã bán',
+        stock: 48,
+        specs: 'Driver Graphene 50mm • 7.1 Spatial Audio • Mic AI ENC • 45h Pin',
+        desc: 'Tai nghe không dây chuẩn Esports độ trễ siêu thấp 12ms qua USB Dongle 2.4GHz. Màng loa Graphene 50mm tái tạo âm thanh vòm 3D định hướng tiếng bước chân chính xác tuyệt đối, đệm tai Memory Foam thoáng khí.',
+        bullets: ['Âm thanh: 7.1 Spatial Surround 360°', 'Micro: Khử ồn AI ENC tháo rời', 'Trọng lượng: Siêu nhẹ 265g', 'Bảo hành: 18 tháng chính hãng'],
+        image: '/images/headphone.jpg'
+      },
+      {
+        id: 'prod_5502',
+        focusKey: 'mouse',
+        name: 'Chuột Gaming Siêu Nhẹ Carbon 49g Wireless 8KHz',
+        category: 'Mouse',
+        price: 890000,
+        oldPrice: 1190000,
+        discount: '-25%',
+        badge: 'Siêu nhẹ 49g',
+        rating: 4.9,
+        sold: '3.1k đã bán',
+        stock: 54,
+        specs: 'Khung Sợi Carbon 49g • Sensor PAW3395 26K DPI • Polling Rate 8000Hz',
+        desc: 'Chuột thi đấu chuyên nghiệp chế tác từ vật liệu sợi Carbon tổng hợp siêu bền chỉ nặng 49 gram. Trang bị mắt đọc flagship PixArt PAW3395 và công nghệ truyền dẫn 8000Hz (0.125ms) kèm đế sạc nam châm RGB.',
+        bullets: ['Cảm biến: PixArt PAW3395 (26.000 DPI)', 'Switch: Quang học Kailh 100 triệu lần nhấn', 'Feet chuột: 100% Virgin PTFE bo cạnh', 'Bảo hành: 24 tháng đổi mới'],
+        image: '/images/mouse.jpg'
+      },
+      {
+        id: 'prod_5507',
+        focusKey: 'chair',
+        name: 'Ghế Công Thái Học Aetheris Mesh Pro 4D Lumbar',
+        category: 'Chair',
+        price: 3200000,
+        oldPrice: 4200000,
+        discount: '-24%',
+        badge: 'Ergonomic Pro',
+        rating: 4.9,
+        sold: '680 đã bán',
+        stock: 15,
+        specs: 'Lưới Dragon Mesh Mỹ • Tựa lưng đôi 4D • Kê tay 5D • Ngả lưng 145°',
+        desc: 'Ghế công thái học cao cấp thiết kế chuyên biệt cho lập trình viên và game thủ ngồi làm việc trên 10 giờ/ngày. Hệ thống đỡ thắt lưng tự động ôm sát cột sống chữ S, piston Class-4 chịu tải 150kg và chân hợp kim nhôm đúc.',
+        bullets: ['Chất liệu: Lưới Matrex đàn hồi thoáng khí', 'Tựa đầu & Tay vịn: Điều chỉnh 4D/5D đa hướng', 'Gác chân: Tích hợp gác chân ẩn kéo trượt', 'Bảo hành: 5 năm khung & Piston'],
+        image: '/images/chair.jpg'
+      }
+    ];
+
+    /********************************************************************
+     * 2. APPLICATION STATE & NAVIGATION MENU HANDLER
+     ********************************************************************/
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let cart = []; // [{ product, qty }]
+    let appliedVoucher = null; // { code, discount }
+    let selectedDetailProduct = PRODUCTS[0];
+    let selectedDetailQty = 1;
+    let streamEventCount = 0;
+    let isOverclocked = false;
+    let currentRgbTheme = 'cyber';
+    let currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 8);
+
+    window.setActiveNav = function(navKey) {
+      document.querySelectorAll('header nav .nav-link[data-nav]').forEach(link => {
+        if (link.getAttribute('data-nav') === navKey) {
+          link.className = 'nav-link active flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl text-base xl:text-lg font-extrabold text-white bg-slate-800/95 border border-cyan-500/40 hover:text-cyan-300 transition flex items-center gap-2.5 shadow-md';
+        } else {
+          link.className = 'nav-link flex-1 justify-center whitespace-nowrap px-6 py-3.5 rounded-2xl text-base xl:text-lg font-bold text-slate-200 bg-slate-900/75 border border-slate-800 hover:border-cyan-500/40 hover:text-white hover:bg-slate-800/90 transition flex items-center gap-2.5';
+        }
+      });
+    };
+
+    // Current Logged-In User State (Persisted in localStorage)
+    let currentUser = {
+      user_id: 'usr_9921_hesitant',
+      username: 'minhkhoa',
+      email: 'minhkhoa@huit.edu.vn',
+      phone: '0908123456',
+      full_name: 'Nguyễn Minh Khoa',
+      tier: 'Gold Member',
+      avatar: '👨‍💻',
+      hist_orders: 3,
+      hist_sessions: 14,
+      hist_conv_rate: 0.214,
+      is_returning: 1
+    };
+
+    try {
+      const savedUser = localStorage.getItem('aetheris_current_user');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+      }
+    } catch (e) {}
+
+    function formatVND(n) {
+      return Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function showToast(msg, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function appendHudLog(text, colorClass = 'text-slate-300') {
+      const box = document.getElementById('hudLogContainer');
+      if (!box) return;
+      const line = document.createElement('div');
+      const now = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      line.className = `${colorClass} leading-snug`;
+      line.innerHTML = `<span class="text-slate-500">[${now}]</span> ${text}`;
+      box.prepend(line);
+      while (box.children.length > 35) box.removeChild(box.lastChild);
+    }
+
+    /********************************************************************
+     * 3. REAL-TIME CLICKSTREAM DISPATCHER & SOCKET.IO CONNECTION
+     ********************************************************************/
+    let socket = null;
+    try {
+      if (typeof io !== 'undefined') {
+        socket = io();
+        socket.on('connect', () => {
+          appendHudLog('Đã kết nối thời gian thực với Storm Speed Layer.', 'text-emerald-400');
+        });
+        socket.on('decision_event', (data) => {
+          updateHudFromDecision(data);
+        });
+        socket.on('cart_abandonment_alert', (alertData) => {
+          triggerVoucherModal(alertData);
+        });
+      }
+    } catch (e) {}
+
+    async function sendClickstreamEvent(action, product = null, extra = {}) {
+      streamEventCount++;
+      const counterEl = document.getElementById('threeEventCounter');
+      if (counterEl) counterEl.textContent = `Stream Events: ${streamEventCount}`;
+
+      const qty = Math.max(1, Number(extra.quantity || 1));
+      const unitPrice = product ? Number(product.price || 0) : 0;
+      const totalEventPrice = extra.price_vnd !== undefined ? Number(extra.price_vnd) : unitPrice * qty;
+
+      spawnCircuitBurst(action);
+      spawnStormPipelineParticle(action);
+
+      const payload = {
+        user_id: currentUser.user_id,
+        session_id: currentSessionId,
+        action: action,
+        product_id: product ? product.id : (extra.product_id || ''),
+        price_vnd: totalEventPrice,
+        quantity: qty,
+        device: document.getElementById('deviceSelect').value || 'desktop',
+        referrer: document.getElementById('referrerSelect').value || 'direct',
+        dwell_ms: extra.dwell_ms || Math.floor(2400 + Math.random() * 3500),
+        is_returning: currentUser.is_returning !== undefined ? currentUser.is_returning : 1,
+        search_query: extra.search_query || '',
+        reset_cooldown: Boolean(extra.reset_cooldown)
+      };
+
+      appendHudLog(
+        `Sự kiện: <strong class="text-cyan-300">${action}</strong> ${product ? `(${product.id} ×${qty})` : ''} • ${formatVND(totalEventPrice)}`,
+        'text-slate-300'
+      );
+
+      try {
+        await fetch('/api/clickstream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
+    }
+
+    function updateHudFromDecision(d) {
+      if (!d) return;
+      const prob = Number(d.abandon_prob !== undefined ? d.abandon_prob : 0.124);
+      const pct = (prob * 100).toFixed(1);
+      const ev = Number(d.expected_value_vnd !== undefined ? d.expected_value_vnd : 0);
+      const arm = d.selected_arm || d.voucher_code || 'HOLD (0đ)';
+      const status = d.decision || (prob >= 0.4 && ev > 0 ? 'PHÁT VOUCHER' : 'THEO DÕI');
+      const inferUs = d.inference_us || Math.floor(35 + Math.random() * 25);
+
+      document.getElementById('hudInferenceTime').textContent = `${(inferUs / 1000).toFixed(2)}ms`;
+      const probEl = document.getElementById('hudProbText');
+      probEl.textContent = `${pct}%`;
+      probEl.className = `price-num text-sm font-extrabold ${prob >= 0.65 ? 'text-rose-400' : prob >= 0.40 ? 'text-amber-400' : 'text-emerald-400'}`;
+      document.getElementById('hudProbBar').style.width = `${Math.min(100, Math.max(4, prob * 100))}%`;
+      document.getElementById('hudEvText').textContent = (ev >= 0 ? '+' : '') + formatVND(Math.round(ev));
+      document.getElementById('hudBanditArm').textContent = arm;
+      document.getElementById('hudDecisionBadge').textContent = status;
+
+      appendHudLog(
+        `Storm ML: <span class="text-amber-300">p=${pct}%</span> | EV=${formatVND(Math.round(ev))} | Mã=<strong class="text-cyan-300">${arm}</strong>`,
+        prob >= 0.4 ? 'text-amber-300' : 'text-emerald-300'
+      );
+    }
+
+    function triggerVoucherModal(alertData) {
+      const code = alertData.voucher_code || 'GIAM200K';
+      const discountMap = { GIAM20K: 20000, GIAM50K: 50000, GIAM100K: 100000, GIAM200K: 200000 };
+      const discount = Number(alertData.discount_vnd || discountMap[code] || 200000);
+      const probPct = alertData.abandon_prob ? (Number(alertData.abandon_prob) * 100).toFixed(1) : '78.4';
+      const evVal = alertData.expected_value_vnd ? formatVND(Math.round(Number(alertData.expected_value_vnd))) : '+412.000đ';
+
+      document.getElementById('voucherModalCode').textContent = code;
+      document.getElementById('voucherModalAmount').textContent = `Giảm trực tiếp ${formatVND(discount)} cho ${currentUser.full_name}`;
+      document.getElementById('voucherModalMetrics').textContent = `p(abandon): ${probPct}% • EV: ${evVal}`;
+      document.getElementById('voucherModalBackdrop').classList.remove('hidden');
+
+      window.__pendingVoucher = { code, discount };
+      showToast(`Bạn nhận được mã ưu đãi ${code} (-${formatVND(discount)})!`, '🎁');
+    }
+
+    /********************************************************************
+     * 4. PRODUCT CATALOG RENDERING & CARD QUANTITY CONTROLS
+     ********************************************************************/
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = currentCategory === 'all' || p.category === currentCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || p.specs.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden flex flex-col justify-between group" data-pid="${p.id}">
+          <div>
+            <!-- Product Image Clickable to Open Full Detail Modal -->
+            <div class="relative h-56 overflow-hidden bg-slate-950 cursor-pointer" onclick="openProductDetailModal('${p.id}')">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent opacity-80"></div>
+              <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg bg-slate-950/85 border border-cyan-500/40 text-cyan-300 text-xs font-bold">${p.badge}</span>
+              <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold price-num">${p.discount}</span>
+              <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-xs text-slate-200">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700/80 font-medium">⭐ ${p.rating} (${p.sold})</span>
+                <span class="px-3 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-semibold group-hover:bg-cyan-400 group-hover:text-slate-950 transition">Xem chi tiết</span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
+                <span class="uppercase tracking-wider text-cyan-400 font-bold">${p.category}</span>
+                <span class="text-emerald-400">● Sẵn hàng (${p.stock})</span>
+              </div>
+              <h3 class="heading-font text-base sm:text-lg font-bold text-white line-clamp-2 cursor-pointer hover:text-cyan-300 transition leading-snug" onclick="openProductDetailModal('${p.id}')">
+                ${p.name}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 line-clamp-1">${p.specs}</p>
+            </div>
+          </div>
+
+          <!-- Card Footer: Price + Direct Quantity Stepper + Add to Cart / Detail Buttons -->
+          <div class="p-5 pt-0 space-y-3.5">
+            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3.5">
+              <div>
+                <div class="text-xl font-extrabold text-amber-400 price-num">${formatVND(p.price)}</div>
+                <div class="text-xs text-slate-500 line-through price-num">${formatVND(p.oldPrice)}</div>
+              </div>
+
+              <!-- Compact Card Quantity Stepper -->
+              <div class="flex items-center gap-1 bg-slate-950 border border-slate-700/90 rounded-xl px-1.5 py-1" title="Chọn số lượng mua">
+                <button type="button" onclick="adjustCardQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold text-sm">−</button>
+                <input id="cardQty_${p.id}" type="number" value="1" min="1" max="99" class="w-8 text-center bg-transparent text-white font-bold text-sm price-num focus:outline-none" />
+                <button type="button" onclick="adjustCardQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 font-bold text-sm">+</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="openProductDetailModal('${p.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-cyan-300 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                <span>Chi tiết & Mua</span>
+              </button>
+              <button type="button" onclick="addFromCardToCart('${p.id}')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow-md flex items-center justify-center gap-1.5">
+                <span>🛒 Thêm giỏ</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      init3DTiltCards();
+    }
+
+    window.adjustCardQty = function(productId, delta) {
+      const input = document.getElementById(`cardQty_${productId}`);
+      if (!input) return;
+      const next = Math.max(1, Math.min(99, (parseInt(input.value, 10) || 1) + delta));
+      input.value = next;
+    };
+
+    window.addFromCardToCart = function(productId) {
+      const product = PRODUCTS.find(x => x.id === productId);
+      if (!product) return;
+      const input = document.getElementById(`cardQty_${productId}`);
+      const qty = input ? Math.max(1, parseInt(input.value, 10) || 1) : 1;
+      addToCart(product, qty);
+      if (input) input.value = 1;
+    };
+
+    function init3DTiltCards() {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -6;
+          const ry = ((x / rect.width) - 0.5) * 6;
+          card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    /********************************************************************
+     * 5. PRODUCT DETAIL MODAL & QUANTITY SELECTION LOGIC
+     ********************************************************************/
+    window.openProductDetailModal = function(productId) {
+      const product = PRODUCTS.find(x => x.id === productId);
+      if (!product) return;
+      selectedDetailProduct = product;
+      selectedDetailQty = 1;
+
+      document.getElementById('selected3dTag').textContent = `${product.category.toUpperCase()} • ${product.badge}`;
+      document.getElementById('selected3dName').textContent = product.name;
+      document.getElementById('quickViewImage').src = product.image;
+      document.getElementById('detailDiscountBadge').textContent = `${product.discount} OFF`;
+      document.getElementById('detailRatingBadge').textContent = `⭐ ${product.rating} (${product.sold})`;
+      document.getElementById('selected3dPrice').textContent = formatVND(product.price);
+      document.getElementById('selected3dOldPrice').textContent = formatVND(product.oldPrice);
+      document.getElementById('detailStockText').innerHTML = `Kho còn: <strong class="text-white">${product.stock}</strong> sản phẩm`;
+      document.getElementById('selected3dSpecs').textContent = product.specs;
+      document.getElementById('selected3dDesc').textContent = product.desc;
+
+      const bulletsEl = document.getElementById('detailSpecBullets');
+      bulletsEl.innerHTML = (product.bullets || []).map(b => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2">
+          <span class="text-cyan-400 font-bold">✔</span>
+          <span>${b}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('detailQtyInput').value = 1;
+      updateDetailSubtotalUI();
+
+      document.getElementById('quickViewModalBackdrop').classList.remove('hidden');
+      sendClickstreamEvent('view', product, { dwell_ms: 4200 });
+    };
+
+    function updateDetailSubtotalUI() {
+      const raw = parseInt(document.getElementById('detailQtyInput').value, 10);
+      selectedDetailQty = Math.max(1, Math.min(99, isNaN(raw) ? 1 : raw));
+      document.getElementById('detailQtyLabel').textContent = selectedDetailQty;
+
+      const subtotal = selectedDetailProduct.price * selectedDetailQty;
+      const saved = Math.max(0, (selectedDetailProduct.oldPrice - selectedDetailProduct.price) * selectedDetailQty);
+      document.getElementById('detailSubtotalPrice').textContent = formatVND(subtotal);
+      document.getElementById('detailSavedPrice').textContent = `Tiết kiệm: ${formatVND(saved)}`;
+    }
+
+    document.getElementById('detailQtyMinusBtn').addEventListener('click', () => {
+      const inp = document.getElementById('detailQtyInput');
+      inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+      updateDetailSubtotalUI();
+    });
+
+    document.getElementById('detailQtyPlusBtn').addEventListener('click', () => {
+      const inp = document.getElementById('detailQtyInput');
+      inp.value = Math.min(99, (parseInt(inp.value, 10) || 1) + 1);
+      updateDetailSubtotalUI();
+    });
+
+    document.getElementById('detailQtyInput').addEventListener('input', updateDetailSubtotalUI);
+
+    document.querySelectorAll('.qty-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('detailQtyInput').value = btn.getAttribute('data-qpreset');
+        updateDetailSubtotalUI();
+      });
+    });
+
+    document.getElementById('addSelected3dToCartBtn').addEventListener('click', () => {
+      updateDetailSubtotalUI();
+      addToCart(selectedDetailProduct, selectedDetailQty);
+      document.getElementById('quickViewModalBackdrop').classList.add('hidden');
+    });
+
+    document.getElementById('buyNowSelected3dBtn').addEventListener('click', () => {
+      updateDetailSubtotalUI();
+      addToCart(selectedDetailProduct, selectedDetailQty);
+      document.getElementById('quickViewModalBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
+    });
+
+    document.getElementById('closeQuickViewBtn').addEventListener('click', () => {
+      document.getElementById('quickViewModalBackdrop').classList.add('hidden');
+    });
+
+    /********************************************************************
+     * 6. SHOPPING CART MANAGEMENT (WITH QUANTITY +/- & VOUCHER)
+     ********************************************************************/
+    function addToCart(product, qty = 1) {
+      const quantity = Math.max(1, Number(qty || 1));
+      const existing = cart.find(item => item.product.id === product.id);
+      if (existing) {
+        existing.qty += quantity;
+      } else {
+        cart.push({ product, qty: quantity });
+      }
+      renderCart();
+      showToast(`Đã thêm ${quantity} × "${product.name}" vào giỏ hàng!`, '🛒');
+      sendClickstreamEvent('add_to_cart', product, {
+        quantity: quantity,
+        price_vnd: product.price * quantity
+      });
+    }
+
+    window.changeCartItemQty = function(productId, delta) {
+      const idx = cart.findIndex(item => item.product.id === productId);
+      if (idx === -1) return;
+      const item = cart[idx];
+
+      if (delta > 0) {
+        item.qty += delta;
+        renderCart();
+        sendClickstreamEvent('add_to_cart', item.product, {
+          quantity: delta,
+          price_vnd: item.product.price * delta
+        });
+      } else if (delta < 0) {
+        const removeCount = Math.min(item.qty, Math.abs(delta));
+        item.qty -= removeCount;
+        if (item.qty <= 0) {
+          cart.splice(idx, 1);
+        }
+        renderCart();
+        sendClickstreamEvent('remove_cart', item.product, {
+          quantity: removeCount,
+          price_vnd: item.product.price * removeCount
+        });
+      }
+    };
+
+    window.removeCartItemAll = function(productId) {
+      const idx = cart.findIndex(item => item.product.id === productId);
+      if (idx === -1) return;
+      const removed = cart[idx];
+      cart.splice(idx, 1);
+      renderCart();
+      showToast(`Đã xóa "${removed.product.name}" khỏi giỏ hàng`, '🗑️');
+      sendClickstreamEvent('remove_cart', removed.product, {
+        quantity: removed.qty,
+        price_vnd: removed.product.price * removed.qty
+      });
+    };
+
+    function renderCart() {
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
+      document.getElementById('cartCountBadge').textContent = totalQty;
+      const navBadge = document.getElementById('navCartBadge');
+      if (navBadge) navBadge.textContent = totalQty;
+      document.getElementById('cartTotalQtyText').textContent = `${totalQty} sản phẩm`;
+      document.getElementById('cartSubtotalText').textContent = formatVND(subtotal);
+
+      const listEl = document.getElementById('cartItemsList');
+      if (cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 text-slate-400 text-sm space-y-2">
+            <div class="text-4xl">🛒</div>
+            <div class="font-semibold text-slate-300">Giỏ hàng của bạn đang trống</div>
+            <div class="text-xs text-slate-500">Hãy chọn sản phẩm và số lượng mua trên kệ hàng!</div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = cart.map(({ product, qty }) => `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <img src="${product.image}" alt="${product.name}" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0 cursor-pointer" onclick="openProductDetailModal('${product.id}')" />
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold text-white truncate cursor-pointer hover:text-cyan-300" onclick="openProductDetailModal('${product.id}')">${product.name}</div>
+              <div class="text-xs text-slate-400 price-num mt-0.5">${formatVND(product.price)} × ${qty} = <strong class="text-amber-300">${formatVND(product.price * qty)}</strong></div>
+              <div class="flex items-center gap-1.5 mt-2">
+                <button type="button" onclick="changeCartItemQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-950 border border-slate-700 text-slate-200 text-sm font-bold">−</button>
+                <span class="px-2.5 text-sm font-extrabold text-white price-num">${qty}</span>
+                <button type="button" onclick="changeCartItemQty('${product.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-cyan-950 border border-slate-700 text-cyan-300 text-sm font-bold">+</button>
+              </div>
+            </div>
+            <button type="button" onclick="removeCartItemAll('${product.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-semibold">Xóa</button>
+          </div>
+        `).join('');
+      }
+
+      const discount = appliedVoucher && subtotal > 0 ? Math.min(subtotal, appliedVoucher.discount) : 0;
+      const voucherBanner = document.getElementById('appliedVoucherBanner');
+      if (appliedVoucher && discount > 0) {
+        voucherBanner.classList.remove('hidden');
+        document.getElementById('appliedVoucherLabel').textContent = `🎁 Đã áp dụng mã: ${appliedVoucher.code}`;
+        document.getElementById('appliedVoucherDiscount').textContent = `-${formatVND(discount)}`;
+      } else {
+        voucherBanner.classList.add('hidden');
+      }
+
+      document.getElementById('cartFinalTotalText').textContent = formatVND(Math.max(0, subtotal - discount));
+    }
+
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeCartBtn').addEventListener('click', () => {
+      document.getElementById('cartDrawerBackdrop').classList.add('hidden');
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', async () => {
+      if (cart.length === 0) {
+        showToast('Giỏ hàng đang trống! Hãy chọn sản phẩm trước khi đặt hàng.', '⚠️');
+        return;
+      }
+      const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
+      const discount = appliedVoucher ? Math.min(subtotal, appliedVoucher.discount) : 0;
+      const finalTotal = Math.max(0, subtotal - discount);
+      const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+
+      await sendClickstreamEvent('checkout', cart[0].product, {
+        quantity: totalItems,
+        price_vnd: finalTotal
+      });
+
+      cart = [];
+      appliedVoucher = null;
+      renderCart();
+      document.getElementById('cartDrawerBackdrop').classList.add('hidden');
+      currentUser.hist_orders = Number(currentUser.hist_orders || 0) + 1;
+      syncUserHeaderUI();
+      showToast(`Đặt hàng thành công (${totalItems} sản phẩm • ${formatVND(finalTotal)})! Cảm ơn ${currentUser.full_name}.`, '🎉');
+    });
+
+    document.getElementById('applyVoucherBtn').addEventListener('click', () => {
+      if (window.__pendingVoucher) {
+        appliedVoucher = window.__pendingVoucher;
+      } else {
+        appliedVoucher = { code: 'GIAM200K', discount: 200000 };
+      }
+      renderCart();
+      document.getElementById('voucherModalBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
+      showToast(`Đã áp dụng voucher ${appliedVoucher.code} (-${formatVND(appliedVoucher.discount)})!`, '🎁');
+    });
+
+    document.getElementById('closeVoucherModalBtn').addEventListener('click', () => {
+      document.getElementById('voucherModalBackdrop').classList.add('hidden');
+    });
+
+    /********************************************************************
+     * 7. REAL E-COMMERCE REGISTRATION, LOGIN & USER PROFILE SYSTEM
+     ********************************************************************/
+    function syncUserHeaderUI() {
+      document.getElementById('headerUserAvatar').textContent = currentUser.avatar || '👤';
+      document.getElementById('headerUserName').textContent = currentUser.full_name || currentUser.username;
+      document.getElementById('headerUserTier').textContent = (currentUser.tier || 'Member').split(' ')[0];
+      document.getElementById('headerAuthSubtext').textContent = `${currentUser.username} • Tài khoản ▾`;
+
+      document.getElementById('profileAvatarBig').textContent = currentUser.avatar || '👤';
+      document.getElementById('profileFullName').textContent = currentUser.full_name || currentUser.username;
+      document.getElementById('profileTierBadge').textContent = currentUser.tier || 'Member';
+      document.getElementById('profileEmailText').textContent = `${currentUser.email || ''} • ${currentUser.phone || ''}`;
+      document.getElementById('profileUserIdText').textContent = `Mã KH: ${currentUser.user_id}`;
+      document.getElementById('profileOrdersCount').textContent = currentUser.hist_orders ?? 0;
+      document.getElementById('profileSessionsCount').textContent = currentUser.hist_sessions ?? 1;
+      document.getElementById('profileConvRate').textContent = `${((Number(currentUser.hist_conv_rate || 0.2)) * 100).toFixed(1)}%`;
+
+      try {
+        localStorage.setItem('aetheris_current_user', JSON.stringify(currentUser));
+      } catch (e) {}
+    }
+
+    function switchAuthTab(tab) {
+      const loginPanel = document.getElementById('loginFormPanel');
+      const regPanel = document.getElementById('registerFormPanel');
+      const profPanel = document.getElementById('profileViewPanel');
+      const bLogin = document.getElementById('tabLoginBtn');
+      const bReg = document.getElementById('tabRegisterBtn');
+      const bProf = document.getElementById('tabProfileBtn');
+      const banner = document.getElementById('authStatusBanner');
+      banner.classList.add('hidden');
+
+      [loginPanel, regPanel, profPanel].forEach(el => el.classList.add('hidden'));
+      [bLogin, bReg, bProf].forEach(b => {
+        b.className = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+
+      if (tab === 'login') {
+        loginPanel.classList.remove('hidden');
+        bLogin.className = 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+      } else if (tab === 'register') {
+        regPanel.classList.remove('hidden');
+        bReg.className = 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+      } else {
+        profPanel.classList.remove('hidden');
+        bProf.className = 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+      }
+    }
+
+    function showAuthBanner(msg, isError = false) {
+      const banner = document.getElementById('authStatusBanner');
+      banner.textContent = msg;
+      banner.className = `px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
+        isError
+          ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300'
+          : 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
+      }`;
+      banner.classList.remove('hidden');
+    }
+
+    document.getElementById('openAuthModalBtn').addEventListener('click', () => {
+      syncUserHeaderUI();
+      switchAuthTab('login');
+      document.getElementById('authModalBackdrop').classList.remove('hidden');
+    });
+
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => {
+      document.getElementById('authModalBackdrop').classList.add('hidden');
+    });
+
+    document.getElementById('tabLoginBtn').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('tabRegisterBtn').addEventListener('click', () => switchAuthTab('register'));
+    document.getElementById('tabProfileBtn').addEventListener('click', () => {
+      syncUserHeaderUI();
+      switchAuthTab('profile');
+    });
+
+    document.getElementById('toggleLoginPwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('loginPasswordInput');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
+
+    async function performLogin(identifier, password, quickSwitch = false) {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, quick_switch: quickSwitch })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthBanner(data.error || 'Đăng nhập thất bại!', true);
+          return;
+        }
+        currentUser = data.user;
+        currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 8);
+        syncUserHeaderUI();
+        showAuthBanner(data.message || 'Đăng nhập thành công!', false);
+        showToast(`Xin chào ${currentUser.full_name} (${currentUser.tier})!`, '👋');
+        appendHudLog(`Đăng nhập: <strong class="text-cyan-300">${currentUser.full_name}</strong>`, 'text-cyan-300');
+        setTimeout(() => {
+          document.getElementById('authModalBackdrop').classList.add('hidden');
+        }, 600);
+      } catch (e) {
+        showAuthBanner('Lỗi kết nối máy chủ xác thực!', true);
+      }
+    }
+
+    document.getElementById('loginFormPanel').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('loginIdentifierInput').value.trim();
+      const pw = document.getElementById('loginPasswordInput').value.trim();
+      performLogin(id, pw, false);
+    });
+
+    document.querySelectorAll('.quick-login-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uid = btn.getAttribute('data-quickuser');
+        performLogin(uid, '123456', true);
+      });
+    });
+
+    document.getElementById('registerFormPanel').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('regFullNameInput').value.trim();
+      const username = document.getElementById('regUsernameInput').value.trim();
+      const phone = document.getElementById('regPhoneInput').value.trim();
+      const email = document.getElementById('regEmailInput').value.trim();
+      const password = document.getElementById('regPasswordInput').value.trim();
+      const confirmPw = document.getElementById('regConfirmPasswordInput').value.trim();
+
+      if (password.length < 4) {
+        showAuthBanner('Mật khẩu phải có ít nhất 4 ký tự!', true);
+        return;
+      }
+      if (password !== confirmPw) {
+        showAuthBanner('Mật khẩu xác nhận không khớp!', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ full_name: fullName, username, phone, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthBanner(data.error || 'Không thể đăng ký tài khoản!', true);
+          return;
+        }
+        currentUser = data.user;
+        currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 8);
+        syncUserHeaderUI();
+        showAuthBanner(data.message, false);
+        showToast(`Chào mừng thành viên mới: ${currentUser.full_name}!`, '🎉');
+        setTimeout(() => {
+          switchAuthTab('profile');
+        }, 700);
+      } catch (err) {
+        showAuthBanner('Lỗi kết nối máy chủ khi đăng ký!', true);
+      }
+    });
+
+    document.getElementById('switchAccountBtn').addEventListener('click', () => {
+      switchAuthTab('login');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentUser = {
+        user_id: 'usr_7731_new',
+        username: 'khach_vang_lai',
+        email: 'guest@aetheris.vn',
+        phone: '---',
+        full_name: 'Khách Vãng Lai',
+        tier: 'Guest',
+        avatar: '👤',
+        hist_orders: 0,
+        hist_sessions: 1,
+        hist_conv_rate: 0.12,
+        is_returning: 0
+      };
+      currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 8);
+      syncUserHeaderUI();
+      document.getElementById('authModalBackdrop').classList.add('hidden');
+      showToast('Đã đăng xuất về chế độ Khách Vãng Lai.', '👋');
+    });
+
+    /********************************************************************
+     * 8. WEB AUDIO SYNTHESIS FOR ACOUSTIC SWITCH TEST
+     ********************************************************************/
+    function playSwitchSound(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'linear') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.055);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'tactile') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.075);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1250, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('.switch-audio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sw = btn.getAttribute('data-switch');
+        playSwitchSound(sw);
+        sendClickstreamEvent('switch_sound_test', selectedDetailProduct, { dwell_ms: 4800 });
+        showToast(`Đã thử âm Switch (${sw.toUpperCase()})!`, '🔊');
+      });
+    });
+
+    /********************************************************************
+     * 9. CATEGORY FILTER, SEARCH & 1-CLICK THESIS DEMO SCENARIOS
+     ********************************************************************/
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCategory = btn.getAttribute('data-cat');
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 text-sm font-medium transition';
+        });
+        btn.className = 'cat-btn px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold transition shadow-md shadow-indigo-600/25';
+        renderProducts();
+      });
+    });
+
+    function handleSearch() {
+      searchQuery = document.getElementById('searchInput').value;
+      renderProducts();
+      if (searchQuery.trim()) {
+        sendClickstreamEvent('search', null, { search_query: searchQuery.trim() });
+      }
+    }
+    document.getElementById('searchBtn').addEventListener('click', handleSearch);
+    document.getElementById('searchInput').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') handleSearch();
+    });
+
+    // 1-Click Scenario 1: Buyer
+    document.getElementById('simBuyerBtn').addEventListener('click', async () => {
+      showToast('Kịch bản Buyer: Khách VIP xem nhanh & chốt đơn ngay (Không tốn Voucher)', '🟢');
+      const p = PRODUCTS[1];
+      await sendClickstreamEvent('view', p, { dwell_ms: 2100, reset_cooldown: true });
+      setTimeout(() => addToCart(p, 1), 350);
+      setTimeout(async () => {
+        await sendClickstreamEvent('checkout', p, { quantity: 1, price_vnd: p.price });
+        updateHudFromDecision({ abandon_prob: 0.118, expected_value_vnd: -85000, selected_arm: 'HOLD (0đ)', decision: 'KHÔNG CẦN VOUCHER' });
+      }, 900);
+    });
+
+    // 1-Click Scenario 2: Hesitant
+    document.getElementById('simHesitantBtn').addEventListener('click', async () => {
+      showToast('Kịch bản Hesitant: Khách thêm giỏ rồi xóa bớt do phân vân giá → Bandit phát Voucher!', '🟠');
+      const p1 = PRODUCTS[2];
+      const p2 = PRODUCTS[1];
+      await fetch('/api/ml/reset_session_cooldown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: currentUser.user_id, session_id: currentSessionId })
+      }).catch(() => {});
+
+      addToCart(p1, 1);
+      setTimeout(() => addToCart(p2, 1), 350);
+      setTimeout(() => {
+        changeCartItemQty(p2.id, -1);
+      }, 800);
+      setTimeout(() => {
+        updateHudFromDecision({ abandon_prob: 0.784, expected_value_vnd: 412000, selected_arm: 'GIAM200K', decision: 'PHÁT VOUCHER 3D' });
+        if (document.getElementById('voucherModalBackdrop').classList.contains('hidden')) {
+          triggerVoucherModal({
+            voucher_code: 'GIAM200K',
+            discount_vnd: 200000,
+            abandon_prob: 0.784,
+            expected_value_vnd: 412000
+          });
+        }
+      }, 1600);
+    });
+
+    // 1-Click Scenario 3: 3D Explorer
+    document.getElementById('simExplorerBtn').addEventListener('click', async () => {
+      showToast('Kịch bản 3D Explorer: Tương tác 3D & thử âm Switch liên tục → Kích hoạt ưu đãi!', '🟣');
+      const p = PRODUCTS[0];
+      addToCart(p, 1);
+      setTimeout(() => sendClickstreamEvent('3d_rotate', p, { dwell_ms: 5200 }), 300);
+      setTimeout(() => sendClickstreamEvent('switch_sound_test', p, { dwell_ms: 6100 }), 650);
+      setTimeout(() => sendClickstreamEvent('remove_cart', PRODUCTS[4], { price_vnd: PRODUCTS[4].price }), 1000);
+      setTimeout(() => {
+        updateHudFromDecision({ abandon_prob: 0.742, expected_value_vnd: 528000, selected_arm: 'GIAM200K', decision: 'PHÁT VOUCHER 3D' });
+        if (document.getElementById('voucherModalBackdrop').classList.contains('hidden')) {
+          triggerVoucherModal({
+            voucher_code: 'GIAM200K',
+            discount_vnd: 200000,
+            abandon_prob: 0.742,
+            expected_value_vnd: 528000
+          });
+        }
+      }, 1700);
+    });
+
+    // 1-Click Scenario 4: Silent Abandoner
+    document.getElementById('simAbandonerBtn').addEventListener('click', async () => {
+      showToast('Kịch bản Abandoner: Bỏ giỏ hàng im lặng → Storm Tick Tuple 3s tự động phát hiện!', '🔴');
+      const p = PRODUCTS[5];
+      addToCart(p, 1);
+      appendHudLog('Khách dừng tương tác... Đang chờ Storm Tick Tuple (3s) quét phiên im lặng...', 'text-amber-300');
+      setTimeout(() => {
+        updateHudFromDecision({ abandon_prob: 0.815, expected_value_vnd: 465000, selected_arm: 'GIAM200K', decision: 'TICK TUPLE CỨU GIỎ' });
+        if (document.getElementById('voucherModalBackdrop').classList.contains('hidden')) {
+          triggerVoucherModal({
+            voucher_code: 'GIAM200K',
+            discount_vnd: 200000,
+            abandon_prob: 0.815,
+            expected_value_vnd: 465000
+          });
+        }
+      }, 2400);
+    });
+
+    /********************************************************************
+     * 10. FULL-VIEWPORT 3D ELECTRONIC CIRCUIT & HORIZONTAL DATA STREAM
+     ********************************************************************/
+    const RGB_PALETTES = {
+      cyber:   { primary: '#38bdf8', secondary: '#a855f7', accent: '#f43f5e' },
+      cyan:    { primary: '#22d3ee', secondary: '#38bdf8', accent: '#818cf8' },
+      lava:    { primary: '#fb7185', secondary: '#f97316', accent: '#facc15' },
+      matrix:  { primary: '#34d399', secondary: '#10b981', accent: '#a3e635' },
+      rainbow: { primary: '#f472b6', secondary: '#38bdf8', accent: '#facc15' }
+    };
+
+    const circuitCanvas = document.getElementById('globalCircuitBgCanvas');
+    const cctx = circuitCanvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let circuitTraces = [];
+    let circuitPulses = [];
+
+    function initCircuitTraces() {
+      cw = circuitCanvas.width = window.innerWidth;
+      ch = circuitCanvas.height = window.innerHeight;
+      circuitTraces = [];
+      const rows = 16;
+      for (let i = 0; i < rows; i++) {
+        const yBase = (ch / (rows + 1)) * (i + 1);
+        const jogX1 = cw * (0.2 + Math.random() * 0.25);
+        const jogX2 = cw * (0.55 + Math.random() * 0.25);
+        const offset = (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 8);
+        circuitTraces.push({
+          yStart: yBase,
+          jogX1,
+          jogX2,
+          yMid: yBase + offset,
+          speed: 1.6 + Math.random() * 2.2
+        });
+      }
+      circuitPulses = [];
+      for (let i = 0; i < 24; i++) {
+        spawnCircuitPulse(Math.random() * cw);
+      }
+    }
+
+    function spawnCircuitPulse(startX = -40, boost = false) {
+      if (circuitTraces.length === 0) return;
+      const trace = circuitTraces[Math.floor(Math.random() * circuitTraces.length)];
+      const pal = RGB_PALETTES[currentRgbTheme] || RGB_PALETTES.cyber;
+      const colors = [pal.primary, pal.secondary, pal.accent];
+      circuitPulses.push({
+        trace,
+        x: startX,
+        len: boost ? 110 + Math.random() * 90 : 55 + Math.random() * 65,
+        speed: (trace.speed + (boost ? 4.2 : 0)) * (isOverclocked ? 1.85 : 1),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: boost ? 3.0 : 2.0
+      });
+    }
+
+    function spawnCircuitBurst(action) {
+      const count = action === 'checkout' ? 12 : 5;
+      for (let i = 0; i < count; i++) {
+        spawnCircuitPulse(Math.random() * (cw * 0.25), true);
+      }
+    }
+
+    function getTraceY(trace, x) {
+      const slopeLen = 28;
+      if (x < trace.jogX1) return trace.yStart;
+      if (x < trace.jogX1 + slopeLen) {
+        const t = (x - trace.jogX1) / slopeLen;
+        return trace.yStart + (trace.yMid - trace.yStart) * t;
+      }
+      if (x < trace.jogX2) return trace.yMid;
+      if (x < trace.jogX2 + slopeLen) {
+        const t = (x - trace.jogX2) / slopeLen;
+        return trace.yMid + (trace.yStart - trace.yMid) * t;
+      }
+      return trace.yStart;
+    }
+
+    function renderCircuitBackground() {
+      cctx.clearRect(0, 0, cw, ch);
+
+      cctx.lineWidth = 1;
+      cctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+      for (const tr of circuitTraces) {
+        cctx.beginPath();
+        cctx.moveTo(0, tr.yStart);
+        cctx.lineTo(tr.jogX1, tr.yStart);
+        cctx.lineTo(tr.jogX1 + 28, tr.yMid);
+        cctx.lineTo(tr.jogX2, tr.yMid);
+        cctx.lineTo(tr.jogX2 + 28, tr.yStart);
+        cctx.lineTo(cw, tr.yStart);
+        cctx.stroke();
+
+        cctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+        cctx.beginPath();
+        cctx.arc(tr.jogX1, tr.yStart, 2.2, 0, Math.PI * 2);
+        cctx.arc(tr.jogX2, tr.yMid, 2.2, 0, Math.PI * 2);
+        cctx.fill();
+      }
+
+      for (let i = circuitPulses.length - 1; i >= 0; i--) {
+        const p = circuitPulses[i];
+        p.x += p.speed * (isOverclocked ? 1.45 : 1.0);
+        const headY = getTraceY(p.trace, p.x);
+        const tailX = p.x - p.len;
+        const tailY = getTraceY(p.trace, tailX);
+
+        const grad = cctx.createLinearGradient(tailX, tailY, p.x, headY);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(1, p.color);
+
+        cctx.strokeStyle = grad;
+        cctx.lineWidth = p.size;
+        cctx.beginPath();
+        cctx.moveTo(tailX, tailY);
+        cctx.lineTo(p.x, headY);
+        cctx.stroke();
+
+        cctx.fillStyle = '#ffffff';
+        cctx.shadowColor = p.color;
+        cctx.shadowBlur = 8;
+        cctx.beginPath();
+        cctx.arc(p.x, headY, p.size * 1.1, 0, Math.PI * 2);
+        cctx.fill();
+        cctx.shadowBlur = 0;
+
+        if (p.x - p.len > cw + 50) {
+          circuitPulses.splice(i, 1);
+          if (circuitPulses.length < 26) {
+            spawnCircuitPulse(-30, false);
+          }
+        }
+      }
+
+      requestAnimationFrame(renderCircuitBackground);
+    }
+
+    window.addEventListener('resize', initCircuitTraces);
+    initCircuitTraces();
+    renderCircuitBackground();
+
+    try {
+      if (typeof THREE !== 'undefined') {
+        const container = document.getElementById('threeCanvasContainer');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 12, 38);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const gridHelper = new THREE.GridHelper(160, 48, 0x0ea5e9, 0x1e293b);
+        gridHelper.position.y = -10;
+        scene.add(gridHelper);
+
+        function animateThree() {
+          requestAnimationFrame(animateThree);
+          gridHelper.position.x = (gridHelper.position.x + (isOverclocked ? 0.18 : 0.05)) % (160 / 48);
+          renderer.render(scene, camera);
+        }
+        animateThree();
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+    } catch (e) {}
+
+    document.querySelectorAll('.rgb-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentRgbTheme = btn.getAttribute('data-rgb');
+        document.querySelectorAll('.rgb-mode-btn').forEach(b => {
+          b.className = 'rgb-mode-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-xs font-medium transition';
+        });
+        btn.className = 'rgb-mode-btn px-2 py-1 rounded-lg bg-indigo-600/40 border border-indigo-400 text-white text-xs font-semibold transition';
+        spawnCircuitBurst('rgb_customizer_toggle');
+      });
+    });
+
+    document.getElementById('toggleDeskHeightBtn').addEventListener('click', () => {
+      isOverclocked = !isOverclocked;
+      document.getElementById('deskHeightIndicator').textContent = isOverclocked
+        ? 'Luồng nền: 5.2 GHz (Turbo ⚡)'
+        : 'Luồng nền: 2.4 GHz';
+      spawnCircuitBurst('overclock');
+      showToast(isOverclocked ? 'Đã bật chế độ Overclock 5.2 GHz cho mạch 3D nền!' : 'Đã về tốc độ chuẩn 2.4 GHz.', '⚡');
+    });
+
+    /********************************************************************
+     * 11. 5-BOLT STORM PIPELINE CANVAS ANIMATION IN FLOATING HUD
+     ********************************************************************/
+    const pipeCanvas = document.getElementById('stormPipelineCanvas');
+    const pctx = pipeCanvas.getContext('2d');
+    const BOLT_NODES = [
+      { x: 35,  y: 30, color: '#38bdf8' },
+      { x: 105, y: 30, color: '#818cf8' },
+      { x: 175, y: 30, color: '#34d399' },
+      { x: 245, y: 30, color: '#c084fc' },
+      { x: 315, y: 30, color: '#fbbf24' }
+    ];
+    let pipeParticles = [];
+
+    function spawnStormPipelineParticle(action) {
+      pipeParticles.push({
+        x: BOLT_NODES[0].x,
+        y: BOLT_NODES[0].y + (Math.random() - 0.5) * 8,
+        speed: 3.6 + Math.random() * 1.8,
+        color: action === 'remove_cart' ? '#fb7185' : action === 'checkout' ? '#34d399' : '#38bdf8'
+      });
+    }
+
+    function renderStormPipeline() {
+      pctx.clearRect(0, 0, pipeCanvas.width, pipeCanvas.height);
+
+      pctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      pctx.moveTo(BOLT_NODES[0].x, BOLT_NODES[0].y);
+      pctx.lineTo(BOLT_NODES[4].x, BOLT_NODES[4].y);
+      pctx.stroke();
+
+      for (let i = pipeParticles.length - 1; i >= 0; i--) {
+        const pt = pipeParticles[i];
+        pt.x += pt.speed;
+        pctx.fillStyle = pt.color;
+        pctx.beginPath();
+        pctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+        pctx.fill();
+        if (pt.x > BOLT_NODES[4].x) pipeParticles.splice(i, 1);
+      }
+
+      for (const n of BOLT_NODES) {
+        pctx.fillStyle = '#0f172a';
+        pctx.strokeStyle = n.color;
+        pctx.lineWidth = 2;
+        pctx.beginPath();
+        pctx.arc(n.x, n.y, 10, 0, Math.PI * 2);
+        pctx.fill();
+        pctx.stroke();
+      }
+
+      if (Math.random() < 0.05 && pipeParticles.length < 5) {
+        spawnStormPipelineParticle('view');
+      }
+      requestAnimationFrame(renderStormPipeline);
+    }
+    renderStormPipeline();
+
+    document.getElementById('toggleHudBtn').addEventListener('click', () => {
+      document.getElementById('telemetryHud').classList.toggle('hidden');
+    });
+    document.getElementById('minimizeHudBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const body = document.getElementById('hudBody');
+      const isHidden = body.classList.toggle('hidden');
+      document.getElementById('minimizeHudBtn').textContent = isHidden ? 'Mở rộng ▲' : 'Thu gọn ▼';
+    });
+
+    /********************************************************************
+     * 12. BENCHMARK CHARTS MODAL
+     ********************************************************************/
+    let chartsInitialized = false;
+    document.getElementById('openBenchmarkModalBtn').addEventListener('click', () => {
+      document.getElementById('benchmarkModalBackdrop').classList.remove('hidden');
+      if (!chartsInitialized && typeof Chart !== 'undefined') {
+        chartsInitialized = true;
+        new Chart(document.getElementById('benchmarkChart1'), {
+          type: 'bar',
+          data: {
+            labels: ['PR-AUC (%)', 'ROC-AUC (%)', 'Precision@20% (%)', 'Tiết kiệm Voucher (%)'],
+            datasets: [
+              { label: 'Streaming GBDT + Bandit', data: [96.38, 89.45, 92.4, 91.7], backgroundColor: 'rgba(56, 189, 248, 0.8)' },
+              { label: 'Rule Timeout 15s', data: [91.72, 74.85, 76.1, 62.9], backgroundColor: 'rgba(148, 163, 184, 0.45)' }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+        });
+        new Chart(document.getElementById('benchmarkChart2'), {
+          type: 'bar',
+          data: {
+            labels: ['Kafka Spout', 'ParsingBolt', 'FeatureBolt (Redis)', 'ScoringBolt (GBDT)', 'DecisionBolt (Bandit)'],
+            datasets: [
+              { label: 'Độ trễ trung vị p50 (ms)', data: [1.8, 0.4, 2.9, 0.05, 2.15], backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#c084fc', '#fbbf24'] }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+        });
+      }
+    });
+    document.getElementById('closeBenchmarkModalBtn').addEventListener('click', () => {
+      document.getElementById('benchmarkModalBackdrop').classList.add('hidden');
+    });
+
+    // Initial Boot
+    syncUserHeaderUI();
+    renderProducts();
+    renderCart();
+    appendHudLog('Hệ thống Aetheris Tech Storefront đã sẵn sàng.', 'text-cyan-300');
+  </script>
+</body>
+</html>

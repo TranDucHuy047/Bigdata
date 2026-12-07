@@ -1,0 +1,12 @@
+storm.zookeeper.servers:
+  - "zookeeper"
+nimbus.seeds:
+  - "storm-nimbus"
+storm.log.dir: "/logs"
+storm.local.dir: "/data"
+supervisor.slots.ports:
+  - 6700
+  - 6701
+  - 6702
+  - 6703
+storm.metricstore.class: "org.apache.storm.metricstore.NoOpMetricStore"

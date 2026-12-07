@@ -1,0 +1,13 @@
+{
+  "commitInfo": {
+    "timestamp": 1793549888146,
+    "operation": "WRITE",
+    "operationParameters": {
+      "mode": "Overwrite",
+      "partitionBy": "[]"
+    },
+    "engineInfo": "Apache-Spark-Lakehouse-Batch-Sync/3.5.0",
+    "numOutputRows": 4,
+    "numBronzeEventsScanned": 2
+  }
+}

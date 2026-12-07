@@ -1,0 +1,26 @@
+[
+  {
+    "run_id": "run_1793549931",
+    "version": "hybrid-gbdt-v3-20261101-231851",
+    "algorithm": "Hybrid-GBDT-LogReg + ContextualBandit",
+    "trigger_reason": "psi_drift_exceeded_0.148",
+    "prauc_ml": 0.9655,
+    "rocauc_ml": 0.8995,
+    "psi_drift": 0.0089,
+    "trees_count": 12,
+    "stage": "Production",
+    "registered_at": "2026-11-01 23:18:51"
+  },
+  {
+    "run_id": "run_1793549283",
+    "version": "hybrid-gbdt-v3-20261101-230803",
+    "algorithm": "Hybrid-GBDT-LogReg + ContextualBandit",
+    "trigger_reason": "initial_hybrid_gbdt_v3_upgrade",
+    "prauc_ml": 0.9679,
+    "rocauc_ml": 0.9026,
+    "psi_drift": 0.0019,
+    "trees_count": 12,
+    "stage": "Production",
+    "registered_at": "2026-11-01 23:08:03"
+  }
+]

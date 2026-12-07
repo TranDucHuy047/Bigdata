@@ -1,0 +1,42 @@
+[
+  {
+    "user_id": "user_buyer",
+    "hist_orders": 12,
+    "hist_sessions": 14,
+    "hist_conv_rate": 0.7647,
+    "hist_sessions_log": 2.7081,
+    "total_events": 85,
+    "spatial_3d_events": 4,
+    "synced_at": 1793549888
+  },
+  {
+    "user_id": "user_browser",
+    "hist_orders": 0,
+    "hist_sessions": 11,
+    "hist_conv_rate": 0.0714,
+    "hist_sessions_log": 2.4849,
+    "total_events": 50,
+    "spatial_3d_events": 8,
+    "synced_at": 1793549888
+  },
+  {
+    "user_id": "usr_9921",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 2,
+    "spatial_3d_events": 1,
+    "synced_at": 1793549888
+  },
+  {
+    "user_id": "user_hesitant",
+    "hist_orders": 1,
+    "hist_sessions": 9,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 2.3026,
+    "total_events": 64,
+    "spatial_3d_events": 19,
+    "synced_at": 1793549888
+  }
+]

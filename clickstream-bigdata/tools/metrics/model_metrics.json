@@ -1,0 +1,17 @@
+{
+  "prauc_ml": 0.9655,
+  "rocauc_ml": 0.8995,
+  "prauc_rule": 0.9212,
+  "rocauc_rule": 0.7476,
+  "precision_at_20": 0.993,
+  "recall_at_20": 0.256,
+  "waste_rate_ml": 0.083,
+  "waste_rate_rule": 0.371,
+  "ab_test": {
+    "cr_treatment": 0.5711,
+    "cr_control": 0.4501,
+    "uplift_pct": 12.1,
+    "cost_per_incremental_vnd": 112963.0
+  },
+  "psi_drift": 0.0089
+}

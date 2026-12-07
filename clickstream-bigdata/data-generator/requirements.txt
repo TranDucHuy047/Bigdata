@@ -1,0 +1,5 @@
+kafka-python==2.0.2
+hdfs==2.7.3
+redis==5.0.1
+pyspark==3.4.1
+pyodbc==5.0.1

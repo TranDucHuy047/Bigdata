@@ -1,0 +1,40 @@
+# Dependencies & Build Artifacts
+node_modules/
+target/
+__pycache__/
+*.pyc
+*.pyo
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# Local Portable Tools & Binaries (download/extract locally)
+clickstream-bigdata/tools/jdk8/
+clickstream-bigdata/tools/kafka/
+clickstream-bigdata/tools/maven/
+clickstream-bigdata/tools/redis/
+clickstream-bigdata/tools/classpath.txt
+clickstream-bigdata/tools/maven_cp.txt
+
+# Runtime Logs & Temporary Data
+clickstream-bigdata/runtime/kafka-logs/
+clickstream-bigdata/runtime/kafka-app-logs/
+*.log
+*.tmp
+*.bak
+
+# IDE & Agent Local Configs
+.vscode/
+.kilo/
+.DS_Store
+Thumbs.db
+
+# Backup & Temp Word files
+*_ORIGINAL_BACKUP.docx
+~$*.docx
+
+# Secrets & Local Env
+.env
+.env.local
+*.pem
+*.key
