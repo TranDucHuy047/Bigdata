@@ -10,6 +10,8 @@ import org.apache.storm.topology.base.BaseRichBolt;
 import org.apache.storm.tuple.Fields;
 import org.apache.storm.tuple.Tuple;
 import org.apache.storm.tuple.Values;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 
@@ -17,19 +19,27 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * FeatureBolt v3 (Lambda Architecture + Spatial 3D Telemetry) — Trạm trích xuất & làm mới vector đặc trưng.
+ * FeatureBolt v4 (Lambda Architecture + Spatial 3D + Contextual Bandit Weighted Reward)
  *
  * Nhiệm vụ:
  *   1. Quản lý trạng thái phiên giỏ hàng (CartState) có khả năng chịu lỗi qua Redis checkpoint.
- *   2. Kết hợp Batch View (hist_orders, hist_sessions từ Data Lakehouse đồng bộ lên Redis)
- *      với Realtime View (20 đặc trưng streaming + tương tác không gian 3D).
- *   3. Cơ chế kích hoạt kép (Dual Trigger):
- *      - Event-driven: Ngay khi phát sinh sự kiện mua sắm hoặc tương tác 3D.
- *      - Tick-driven: Mỗi 3 giây kiểm tra các giỏ hàng đang im lặng (idle >= 3s) để chấm điểm liên tục.
- *   4. Khi khách hàng Checkout thành công sau khi nhận Voucher, tự động cập nhật phần thưởng (Reward)
- *      cho cánh tay Contextual Bandit tương ứng trong Redis.
+ *   2. Kết hợp Batch View (hist_orders, hist_sessions từ Data Lakehouse) với Realtime View (20 đặc trưng streaming)
+ *      và đồng bộ ngữ cảnh phiên (`bandit_session_ctx:<userId>|<sessionId>`) sang `DecisionBolt`.
+ *   3. Cơ chế kích hoạt kép: Event-driven + Tick-driven (3s).
+ *   4. Khử Uplift Bias khi cập nhật phần thưởng Checkout (`processCheckoutBanditReward`):
+ *      - Đọc `ActiveArmRecord` (`arm_code`, `context_bucket`, `p_abandon`) từ `bandit_active_arm:<userId>|<sessionId>`.
+ *      - Tính phần thưởng có trọng số dựa trên xác suất rời bỏ `p_abandon` tại thời điểm can thiệp:
+ *          * Nếu `p_abandon <= 0.20` (khách vốn có xu hướng tự mua rất cao >= 80%): chỉ thưởng tối thiểu `0.05`
+ *            để tránh thổi phồng công trạng cho các đơn mua tự nhiên (Organic Buyers).
+ *          * Nếu `0.20 < p_abandon < 0.80`: thưởng tăng tuyến tính theo độ khó cứu đơn:
+ *            `reward = 0.05 + 0.95 * ((p_abandon - 0.20) / (0.80 - 0.20))`
+ *          * Nếu `p_abandon >= 0.80` (ca bỏ giỏ rất cao): tính trọn vẹn `1.00`.
+ *      - Cập nhật đồng thời cả `bandit_ctx_alpha` (theo cặp `armCode::contextBucket`) lẫn các Redis Hash tổng hợp
+ *        (`bandit_arms_alpha`, `bandit_arms_conversions`, `bandit_arms_revenue_vnd`) cho Dashboard.
  */
 public class FeatureBolt extends BaseRichBolt {
+    private static final Logger LOG = LoggerFactory.getLogger(FeatureBolt.class);
+
     private OutputCollector collector;
     private Map<String, CartState> carts;
     private transient JedisPool jedisPool;
@@ -39,6 +49,10 @@ public class FeatureBolt extends BaseRichBolt {
     private static final long TICK_INTERVAL_SEC = 3;
     private static final long MIN_IDLE_TO_SCORE_SEC = 3;
     private static final long CART_TTL_SEC = 1800;
+
+    public static final double REWARD_MIN_P = 0.20;
+    public static final double REWARD_FULL_P = 0.80;
+    public static final double REWARD_FLOOR = 0.05;
 
     public static class CartState implements Serializable {
         public String userId;
@@ -71,14 +85,43 @@ public class FeatureBolt extends BaseRichBolt {
         }
     }
 
+    /**
+     * Tính phần thưởng Bandit có trọng số dựa trên xác suất rời bỏ `p_abandon` tại thời điểm phát voucher:
+     *   - p <= 0.20 -> 0.05 (giảm thổi phồng công trạng ở khách hàng tự mua)
+     *   - 0.20 < p < 0.80 -> 0.05 + 0.95 * (p - 0.20) / 0.60
+     *   - p >= 0.80 -> 1.00 (cứu được ca có nguy cơ bỏ giỏ rất cao)
+     */
+    public static double computeWeightedBanditReward(double pAbandonAtIntervention) {
+        if (Double.isNaN(pAbandonAtIntervention) || Double.isInfinite(pAbandonAtIntervention)) {
+            return 0.50;
+        }
+        double p = Math.min(1.0, Math.max(0.0, pAbandonAtIntervention));
+        double reward;
+        if (p <= REWARD_MIN_P) {
+            reward = REWARD_FLOOR;
+        } else if (p >= REWARD_FULL_P) {
+            reward = 1.0;
+        } else {
+            reward = REWARD_FLOOR + (1.0 - REWARD_FLOOR) * ((p - REWARD_MIN_P) / (REWARD_FULL_P - REWARD_MIN_P));
+        }
+        return Math.round(reward * 10000.0) / 10000.0;
+    }
+
+    void setTestDependencies(JedisPool pool, ObjectMapper objectMapper) {
+        this.jedisPool = pool;
+        this.mapper = (objectMapper != null) ? objectMapper : new ObjectMapper();
+    }
+
     @Override
     public void prepare(Map<String, Object> topoConf, TopologyContext context, OutputCollector collector) {
         this.collector = collector;
         this.carts = new HashMap<>();
         this.mapper = new ObjectMapper();
-        String redisHost = (String) topoConf.getOrDefault("redis.host", "localhost");
-        this.jedisPool = new JedisPool(redisHost, 6379);
-        this.checkpointKey = "storm_feature_checkpoint_task_" + context.getThisTaskId();
+        if (this.jedisPool == null) {
+            this.jedisPool = ScoringBolt.createConfiguredJedisPool(topoConf != null ? topoConf : Collections.emptyMap());
+        }
+        int tid = (context != null) ? context.getThisTaskId() : 0;
+        this.checkpointKey = "storm_feature_checkpoint_task_" + tid;
 
         try (Jedis jedis = jedisPool.getResource()) {
             Map<String, String> saved = jedis.hgetAll(checkpointKey);
@@ -90,10 +133,10 @@ public class FeatureBolt extends BaseRichBolt {
                 }
             }
             if (!saved.isEmpty()) {
-                System.out.println("[RECOVERY] FeatureBolt task " + context.getThisTaskId() + " đã khôi phục " + saved.size() + " giỏ từ Redis.");
+                LOG.info("[RECOVERY] FeatureBolt task {} đã khôi phục {} giỏ từ Redis.", tid, saved.size());
             }
         } catch (Exception e) {
-            System.err.println("[RECOVERY WARN] FeatureBolt: " + e.getMessage());
+            LOG.warn("[RECOVERY WARN] FeatureBolt: {}", e.getMessage());
         }
     }
 
@@ -113,14 +156,16 @@ public class FeatureBolt extends BaseRichBolt {
         try (Jedis jedis = jedisPool.getResource()) {
             jedis.hset(checkpointKey, key, mapper.writeValueAsString(s));
             jedis.expire(checkpointKey, CART_TTL_SEC);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("[CHECKPOINT WARN] Lỗi lưu checkpoint key={}: {}", key, e.getMessage());
         }
     }
 
     private void removeCheckpoint(String key) {
         try (Jedis jedis = jedisPool.getResource()) {
             jedis.hdel(checkpointKey, key);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("[CHECKPOINT WARN] Lỗi xóa checkpoint key={}: {}", key, e.getMessage());
         }
     }
 
@@ -132,8 +177,68 @@ public class FeatureBolt extends BaseRichBolt {
                 if (prof.containsKey("hist_orders")) s.histOrders = Integer.parseInt(prof.get("hist_orders"));
                 if (prof.containsKey("hist_sessions")) s.histSessions = Integer.parseInt(prof.get("hist_sessions"));
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("[HISTORY WARN] Không đọc được lịch sử user={}: {}", userId, e.getMessage());
         }
+    }
+
+    private void syncSessionContextToRedis(Jedis jedis, CartState s, int cartVal, double idleS) {
+        double histConvRate = ((double) s.histOrders + 1.0) / ((double) s.histSessions + 3.0);
+        boolean isMobile = "mobile".equalsIgnoreCase(s.device);
+        DecisionBolt.SessionContext ctx = new DecisionBolt.SessionContext(
+                cartVal, histConvRate, s.isReturning, isMobile, idleS
+        );
+        jedis.setex("bandit_session_ctx:" + s.userId + "|" + s.sessionId, CART_TTL_SEC, ctx.encode());
+    }
+
+    /**
+     * Đọc `bandit_active_arm:<cartKey>`, tính phần thưởng trọng số theo `p_abandon`
+     * và cập nhật cả `bandit_ctx_alpha` lẫn các bộ đếm tổng trên Redis.
+     */
+    double processCheckoutBanditReward(Jedis jedis, String userId, String cartKey, int orderRevenueVnd) {
+        String activeArmKey = "bandit_active_arm:" + cartKey;
+        String activeVal = jedis.get(activeArmKey);
+        if (activeVal == null || activeVal.trim().isEmpty()) {
+            return 0.0;
+        }
+
+        DecisionBolt.ActiveArmRecord rec = parseActiveArmRecord(activeVal);
+        if (rec == null || rec.arm_code == null || rec.arm_code.trim().isEmpty()) {
+            return 0.0;
+        }
+
+        double weightedReward = computeWeightedBanditReward(rec.p_abandon);
+
+        if (rec.context_bucket != null && !rec.context_bucket.trim().isEmpty()) {
+            String armCtxKey = DecisionBolt.buildArmContextKey(rec.arm_code, rec.context_bucket);
+            jedis.hincrByFloat(DecisionBolt.REDIS_CTX_ALPHA_KEY, armCtxKey, weightedReward);
+        }
+
+        // Vẫn duy trì đồng bộ các Hash tổng hợp cho Dashboard benchmark_charts.html
+        jedis.hincrByFloat(DecisionBolt.REDIS_GLOBAL_ALPHA_KEY, rec.arm_code, weightedReward);
+        jedis.hincrBy("bandit_arms_conversions", rec.arm_code, 1L);
+        jedis.hincrBy("bandit_arms_revenue_vnd", rec.arm_code, Math.max(0L, orderRevenueVnd));
+        jedis.del(activeArmKey);
+
+        LOG.info("[BANDIT REWARD] user={} arm={} ctx={} p_abandon={} -> weighted_reward={}",
+                userId, rec.arm_code, rec.context_bucket, rec.p_abandon, weightedReward);
+        return weightedReward;
+    }
+
+    private DecisionBolt.ActiveArmRecord parseActiveArmRecord(String raw) {
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("{")) {
+            try {
+                if (this.mapper == null) {
+                    this.mapper = new ObjectMapper();
+                }
+                return mapper.readValue(trimmed, DecisionBolt.ActiveArmRecord.class);
+            } catch (Exception e) {
+                LOG.warn("[BANDIT ACTIVE ARM PARSE WARN] Không đọc được JSON ActiveArmRecord ({}): {}", trimmed, e.getMessage());
+            }
+        }
+        // Tương thích ngược nếu Redis còn lưu mã arm thuần (ví dụ "GIAM50K")
+        return new DecisionBolt.ActiveArmRecord(trimmed, "", 0.50, 0L);
     }
 
     private void emitFeatures(CartState s, String trigger) {
@@ -155,12 +260,15 @@ public class FeatureBolt extends BaseRichBolt {
         String vecJson = "[]";
         try {
             vecJson = mapper.writeValueAsString(featureVec);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOG.warn("[FEATURE SERIALIZE WARN] {}", e.getMessage());
         }
 
         try (Jedis jedis = jedisPool.getResource()) {
             jedis.hincrBy("pipeline_stage_counters", "feature_vectors_emitted", 1);
-        } catch (Exception ignored) {
+            syncSessionContextToRedis(jedis, s, cartVal, idleS);
+        } catch (Exception e) {
+            LOG.warn("[FEATURE REDIS WARN] Không thể đồng bộ context/counter cho user={}: {}", s.userId, e.getMessage());
         }
 
         collector.emit(new Values(
@@ -237,8 +345,6 @@ public class FeatureBolt extends BaseRichBolt {
             case "rgb_customizer_toggle":
             case "switch_sound_test":
             case "keycap_color_change":
-                // Tương tác không gian 3D phản ánh mức độ quan tâm sâu (High Intent)
-                // Nếu khách đã có giỏ hàng mà vẫn xoay ngắm / thử switch 3D -> đang phân vân quyết định!
                 s.nSpatial3D++;
                 s.nView++;
                 if (s.nAdd > 0) {
@@ -265,16 +371,10 @@ public class FeatureBolt extends BaseRichBolt {
                 try (Jedis jedis = jedisPool.getResource()) {
                     jedis.hincrBy("user_profile:" + userId, "hist_orders", 1);
                     jedis.hincrBy("user_profile:" + userId, "hist_sessions", 1);
-                    // Cập nhật phần thưởng (Reward) cho Contextual Bandit nếu phiên này có nhận voucher
-                    String activeArmKey = "bandit_active_arm:" + cartKey;
-                    String armCode = jedis.get(activeArmKey);
-                    if (armCode != null && !armCode.isEmpty()) {
-                        jedis.hincrBy("bandit_arms_alpha", armCode, 1);
-                        jedis.hincrBy("bandit_arms_conversions", armCode, 1);
-                        jedis.hincrBy("bandit_arms_revenue_vnd", armCode, Math.max(priceVnd, finalCartVal));
-                        jedis.del(activeArmKey);
-                    }
-                } catch (Exception ignored) {}
+                    processCheckoutBanditReward(jedis, userId, cartKey, Math.max(priceVnd, finalCartVal));
+                } catch (Exception e) {
+                    LOG.warn("[CHECKOUT REWARD WARN] Không thể cập nhật Redis checkout cho user={}: {}", userId, e.getMessage());
+                }
                 break;
             default:
                 break;
@@ -292,6 +392,13 @@ public class FeatureBolt extends BaseRichBolt {
         }
 
         collector.ack(input);
+    }
+
+    @Override
+    public void cleanup() {
+        if (jedisPool != null && !jedisPool.isClosed()) {
+            jedisPool.close();
+        }
     }
 
     @Override
