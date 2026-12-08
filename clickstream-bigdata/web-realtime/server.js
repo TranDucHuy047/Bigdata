@@ -1005,7 +1005,8 @@ function createClickstreamApp(options = {}) {
   app.get('/api/ml/metrics', async (req, res) => {
     const metricsPath = path.join(ROOT_DIR, 'tools', 'metrics', 'model_metrics.json');
     const modelPath = path.join(ROOT_DIR, 'models', 'scoring_model.json');
-    let modelInfo = { version: 'hybrid-gbdt-v3', algorithm: 'Hybrid-GBDT-LogReg + ContextualBandit', trees_count: 16 };
+    let modelInfo = { version: 'hybrid-gbdt-v3', algorithm: 'Hybrid-GBDT-LogReg + ContextualBandit', trees_count: 24 };
+    let embeddedMetrics = null;
     if (fs.existsSync(modelPath)) {
       try {
         const m = JSON.parse(await fsPromises.readFile(modelPath, 'utf8'));
@@ -1015,6 +1016,9 @@ function createClickstreamApp(options = {}) {
           trees_count: m.trees ? m.trees.length : 0,
           trained_at: m.trained_at
         };
+        if (m.metrics && typeof m.metrics === 'object') {
+          embeddedMetrics = m.metrics;
+        }
       } catch (e) {
         console.warn('[MODEL INFO WARN]', e.message);
       }
@@ -1027,24 +1031,14 @@ function createClickstreamApp(options = {}) {
         console.warn('[METRICS READ WARN]', e.message);
       }
     }
-    res.json({
-      success: true,
+    if (embeddedMetrics) {
+      return res.json({ success: true, metrics: embeddedMetrics, model: modelInfo });
+    }
+    return res.status(404).json({
+      success: false,
       model: modelInfo,
-      metrics: {
-        prauc_ml: 0.9638,
-        rocauc_ml: 0.8945,
-        prauc_rule: 0.9172,
-        rocauc_rule: 0.7485,
-        waste_rate_ml: 0.083,
-        waste_rate_rule: 0.371,
-        ab_test: {
-          cr_treatment: 0.5711,
-          cr_control: 0.4501,
-          uplift_pct: 12.10,
-          cost_per_incremental_vnd: 112963
-        },
-        psi_drift: 0.0101
-      }
+      metrics: null,
+      error: 'Chưa có file đánh giá model_metrics.json. Hãy chạy ml/prepare_real_data.py và ml/train_model.py.'
     });
   });
 

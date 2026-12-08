@@ -33,6 +33,12 @@ Thumbs.db
 *_ORIGINAL_BACKUP.docx
 ~$*.docx
 
+# Pytest & Large Raw Datasets
+.pytest_cache/
+clickstream-bigdata/data/*.csv
+clickstream-bigdata/data/*.csv.gz
+!clickstream-bigdata/data/rees46_sample.csv
+
 # Secrets & Local Env
 .env
 .env.local

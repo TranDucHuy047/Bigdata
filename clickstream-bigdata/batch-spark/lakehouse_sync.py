@@ -88,7 +88,7 @@ def run_lakehouse_batch_sync():
         }
         gold_records.append(rec)
 
-    # Lưu Gold Feature Table (JSON + Parquet nếu có pandas/pyarrow)
+    # Lưu Gold Feature Table đầy đủ ra JSON (tối ưu khi chạy với 500k+ sự kiện REES46)
     gold_json_path = os.path.join(GOLD_DIR, "user_features_latest.json")
     with open(gold_json_path, "w", encoding="utf-8") as f:
         json.dump(gold_records, f, ensure_ascii=False, indent=2)
@@ -108,12 +108,14 @@ def run_lakehouse_batch_sync():
     with open(commit_file, "w", encoding="utf-8") as f:
         json.dump(delta_commit, f, ensure_ascii=False, indent=2)
 
+    # Giới hạn mảng gold_records trả về qua stdout để không tràn maxBuffer của Express execFile
     print(json.dumps({
         "success": True,
         "users_synced": len(gold_records),
         "bronze_events_scanned": total_events_scanned,
         "duration_ms": round((time.time() - t0) * 1000, 1),
-        "gold_records": gold_records
+        "gold_records_path": gold_json_path,
+        "gold_records": gold_records[:500]
     }))
 
 

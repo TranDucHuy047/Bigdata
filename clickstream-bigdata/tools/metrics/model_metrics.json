@@ -1,49 +1,66 @@
 {
-  "prauc_ml": 0.9627,
-  "rocauc_ml": 0.8932,
-  "prauc_rule": 0.9095,
-  "rocauc_rule": 0.736,
-  "accuracy": 0.8644,
-  "precision": 0.8727,
-  "recall": 0.9646,
-  "f1_score": 0.9164,
-  "brier_uncalibrated": 0.10562,
-  "brier_calibrated": 0.10046,
-  "train_serving_max_skew": 1.8e-06,
+  "prauc_ml": 0.9798,
+  "rocauc_ml": 0.9157,
+  "prauc_rule": 0.9491,
+  "rocauc_rule": 0.81,
+  "accuracy": 0.8424,
+  "precision": 0.8512,
+  "recall": 0.9742,
+  "f1_score": 0.9086,
+  "brier_uncalibrated": 0.09642,
+  "brier_calibrated": 0.09185,
+  "train_serving_max_skew": 6e-07,
   "cv_metrics": {
     "n_splits": 4,
-    "mean_prauc": 0.9639,
-    "mean_rocauc": 0.9017
+    "mean_prauc": 0.9781,
+    "mean_rocauc": 0.9064
   },
-  "psi_drift": 0.013,
+  "psi_drift": 0.1292,
   "feature_drift": {
     "per_feature_psi": {
-      "cart_value_log": 0.0169,
-      "remove_ratio": 0.0014,
-      "n_view_after_add": 0.0057,
-      "idle_s": 0.0011,
-      "dwell_avg_s": 0.027,
-      "is_mobile": 0.0257,
-      "ref_ads": 0.0287,
-      "hist_conv_rate": 0.1295
+      "cart_value_log": 0.0853,
+      "remove_ratio": 0.0,
+      "n_view_after_add": 0.0104,
+      "idle_s": 0.0017,
+      "dwell_avg_s": 0.1322,
+      "is_mobile": 0.0,
+      "ref_ads": 0.0,
+      "hist_conv_rate": 0.389
     },
-    "max_feature_psi": 0.1295,
+    "max_feature_psi": 0.389,
     "drifted_features": [
+      "dwell_avg_s",
       "hist_conv_rate"
     ]
   },
   "data_meta": {
-    "data_source": "hybrid",
-    "lakehouse_rows": 152,
-    "sim_rows": 101250,
-    "total_rows": 101402
+    "data_source": "lakehouse_rees46",
+    "lakehouse_dir": "d:\\D\\BigData\\clickstream-bigdata\\runtime\\lakehouse\\bronze_events",
+    "lakehouse_rows": 17045,
+    "unique_cart_sessions": 561,
+    "total_rows": 17045,
+    "train_rows": 12896,
+    "test_rows": 4149
   },
-  "waste_rate_ml": 0.081,
-  "waste_rate_rule": 0.371,
+  "waste_rate_ml": 0.413,
+  "waste_rate_rule": 0.4,
+  "waste_details": {
+    "waste_rate_ml": 0.413,
+    "waste_rate_rule": 0.4,
+    "rule_triggers": 130,
+    "rule_false_positives": 52,
+    "ml_triggers": 138,
+    "ml_false_positives": 57,
+    "unit": "session"
+  },
   "ab_test": {
-    "cr_treatment": 0.5711,
-    "cr_control": 0.4501,
-    "uplift_pct": 12.1,
-    "cost_per_incremental_vnd": 112963.0
+    "cr_treatment": 0.5915,
+    "cr_control": 0.4714,
+    "uplift_pct": 12.01,
+    "cost_per_incremental_vnd": 484254.6,
+    "n_control_sessions": 70,
+    "n_treatment_sessions": 71,
+    "vouchers_issued": 70,
+    "method": "semi_synthetic_split_test"
   }
 }

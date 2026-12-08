@@ -169,18 +169,42 @@ Thực thi tại [`batch-spark/spark_batch_job.py`](batch-spark/spark_batch_job.
 * **Độ trễ toàn tuyến (End-to-End qua 5 Bolts của Storm & Redis Pub/Sub):** **p50 = `4.23 ms`**, **p95 = `8.56 ms`**, **p99 = `14.09 ms`**.
 
 ### 6.3. Lịch làm việc nhóm 10 tuần & Phân công thành viên
-* **Tuần 1 – 3 (CLO1):** Khảo sát bài toán chống bỏ giỏ hàng, đặc tả Input/Output (13 trường JSON), xây dựng bộ giả lập `session_sim.py` (503.088 sự kiện).
-* **Tuần 4 – 5 (CLO2):** Khảo sát 5V, thiết kế Kiến trúc Lambda và lập trình kịch bản làm sạch dữ liệu `batch-spark/spark_batch_job.py` & `tools/lakehouse_sync.py`.
-* **Tuần 6 – 7 (Báo cáo tiến độ lần 1 — Giai đoạn 1 Baseline):** Triển khai Kafka KRaft + Storm 5 Bolts với mô hình Baseline Logistic Regression (`PR-AUC = 0.9638`, `F1 = 90.12%`).
-* **Tuần 8 – 9 (Báo cáo tiến độ lần 2 — Giai đoạn 2 Cải tiến):** Nâng cấp lên Hybrid GBDT + Contextual Bandit EV (`PR-AUC = 0.9691`, `F1 = 92.45%`), hoàn thiện cửa hàng **Đức Huy Tech (TDH)** và Dashboard trực quan hóa `benchmark_charts.html`.
-* **Tuần 10 (CLO4, CLO5):** Kiểm thử tích hợp End-to-End (`start_all.bat`), hoàn thiện Báo cáo Word (`.docx`) chuẩn quy định và bảo vệ đồ án.
+* **Tuần 1 – 3 (CLO1):** Khảo sát bài toán chống bỏ giỏ hàng, đặc tả Input/Output (13 trường JSON), chuẩn hóa dữ liệu thương mại điện tử thực tế **REES46** qua [`ml/prepare_real_data.py`](ml/prepare_real_data.py).
+* **Tuần 4 – 5 (CLO2):** Khảo sát 5V, thiết kế Kiến trúc Lambda và lập trình kịch bản làm sạch dữ liệu [`batch-spark/spark_batch_job.py`](batch-spark/spark_batch_job.py) & [`batch-spark/lakehouse_sync.py`](batch-spark/lakehouse_sync.py).
+* **Tuần 6 – 7 (Báo cáo tiến độ lần 1 — Giai đoạn 1 Baseline):** Triển khai Kafka KRaft + Storm 5 Bolts với mô hình Baseline Logistic Regression.
+* **Tuần 8 – 9 (Báo cáo tiến độ lần 2 — Giai đoạn 2 Cải tiến):** Nâng cấp lên Hybrid GBDT + Contextual Bandit EV (học theo ngữ cảnh 3D `cart_tier | segment | discount_band` + weighted uplift reward), hoàn thiện cửa hàng **Đức Huy Tech (TDH)** và Dashboard trực quan hóa [`benchmark_charts.html`](web-realtime/public/benchmark_charts.html).
+* **Tuần 10 (CLO4, CLO5):** Kiểm thử tích hợp End-to-End (`start_all.bat`), đánh giá tự động bằng JUnit/Pytest/Node test, hoàn thiện Báo cáo Word (`.docx`) chuẩn quy định và bảo vệ đồ án.
 * **Mức độ đóng góp:** **Trần Đức Huy (`2001230291`) — 50%** & **Nguyễn Mai Hồng Loan (`2001230447`) — 50%** (Hoàn thành 100%).
 
 ---
 
-## 7. HƯỚNG DẪN CÀI ĐẶT, CẤU HÌNH MÔI TRƯỜNG & VẬN HÀNH HỆ THỐNG
+## 7. HƯỚNG DẪN CÀI ĐẶT, CHUẨN BỊ DỮ LIỆU REES46 & VẬN HÀNH HỆ THỐNG
 
-### 7.1. Cấu hình biến môi trường (`.env`)
+### 7.1. Chuẩn bị Dữ liệu Thương mại Điện tử Thực tế (REES46 Kaggle)
+Hệ thống sử dụng bộ dữ liệu **REES46 eCommerce behavior data from multi-category store** (`https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store`). Trong repo đã đi kèm sẵn tệp mẫu nhỏ [`data/rees46_sample.csv`](data/rees46_sample.csv) cùng dữ liệu Bronze đã chuẩn hóa để chạy ngay offline. Khi chạy thử trên dữ liệu Kaggle thật (ví dụ **500.000 dòng đầu** của `2019-Oct.csv` trên máy cá nhân):
+
+1. **Tải và đặt file CSV gốc:** Tải `2019-Oct.csv` (hoặc `2019-Nov.csv`) từ Kaggle về đặt vào thư mục `clickstream-bigdata/data/2019-Oct.csv`.
+2. **Tiền xử lý & nạp vào Bronze Lakehouse (`runtime/lakehouse/bronze_events/`):**
+```powershell
+# Chạy từ thư mục clickstream-bigdata/
+python ml\prepare_real_data.py --input data\2019-Oct.csv --max-rows 500000 --usd-to-vnd 25000 --clean-output
+```
+   *Lệnh trên sẽ ánh xạ `view/cart/remove_from_cart/purchase` sang Data Contract 13 trường, tính `dwell_ms` & `idle_s` theo từng phiên `user_session`, giữ nguyên `0/False` cho các trường 3D WebGL không có trong CSV thật, và xuất ra `rees46_bronze.jsonl` + `rees46_bronze.parquet`.*
+3. **Huấn luyện Hybrid GBDT + LogReg & tính động toàn bộ Metrics (PR-AUC, Waste Rate, Semi-Synthetic A/B):**
+```powershell
+python ml\train_model.py --reason "rees46_500k_training"
+```
+   *Xuất artifact sang [`models/scoring_model.json`](models/scoring_model.json) và bảng chỉ số thực tế tại [`tools/metrics/model_metrics.json`](tools/metrics/model_metrics.json) (không còn hằng số gán cứng).*
+4. **Phát luồng sự kiện thật lên Speed Layer (Replay Stream):**
+```powershell
+# Phát qua Kafka topic clickstream_events (khi Kafka & Storm đang chạy):
+python data-generator\replay_real_events.py --target kafka --workers 4 --speed 25 --max-events 2000 --cart-only
+
+# Hoặc phát qua Node.js Gateway /api/clickstream (để lưu thêm Bronze live & quan sát trên Dashboard):
+python data-generator\replay_real_events.py --target gateway --workers 2 --speed 20 --max-events 500 --cart-only
+```
+
+### 7.2. Cấu hình biến môi trường (`.env`)
 Toàn bộ thông tin kết nối và mật khẩu dịch vụ (MinIO, SQL Server, Grafana, Redis, Kafka, Rate Limit, Storm Decision Threshold) được tách hoàn toàn khỏi mã nguồn:
 ```powershell
 cd clickstream-bigdata
@@ -251,11 +275,18 @@ clickstream-bigdata/
 │   └── consistency_check.py         # Kiểm증 tính nhất quán Speed Layer vs Batch Layer
 ├── config/
 │   └── kafka-kraft.properties       # Cấu hình Kafka 3.9 KRaft Mode
+├── data/
+│   └── rees46_sample.csv            # Mẫu dữ liệu REES46 CSV chuẩn (đặt 2019-Oct.csv tại đây khi chạy 500k dòng)
+├── data-generator/
+│   ├── replay_real_events.py        # Bộ phát luồng dữ liệu thật REES46 lên Kafka / Gateway
+│   └── kafka_to_hdfs.py             # Đọc luồng Kafka lưu xuống HDFS
 ├── ml/
-│   ├── session_sim.py               # Bộ mô phỏng hành vi người dùng & trích xuất 20 đặc trưng
-│   └── train_model.py               # Huấn luyện Hybrid GBDT + LogReg, MLflow Registry & Drift Retrain
+│   ├── feature_engineering.py       # Chuẩn trích xuất 20 đặc trưng (Single Source of Truth với FeatureSpec.java)
+│   ├── prepare_real_data.py         # Tiền xử lý REES46 CSV -> Data Contract 13 trường vào Bronze Lakehouse
+│   ├── train_model.py               # Huấn luyện Hybrid GBDT + LogReg từ Lakehouse, tính động Waste Rate & A/B Uplift
+│   └── tests/test_train_model.py    # Unit test pytest (REES46 prep, dynamic metrics, PSI, GBDT skew)
 ├── models/
-│   └── scoring_model.json           # Artifact chứa trọng số Z-score + 12 cây quyết định GBDT
+│   └── scoring_model.json           # Artifact chứa trọng số Z-score, calibrator & 24 cây GBDT
 ├── monitoring/
 │   └── prometheus.yml               # Cấu hình thu thập chỉ số Prometheus
 ├── runtime/

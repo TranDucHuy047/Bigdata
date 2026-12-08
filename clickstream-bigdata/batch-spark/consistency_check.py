@@ -1,15 +1,46 @@
+import os
 import redis
 import pyodbc
 
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)
+
+def _load_env():
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if not os.path.exists(env_path):
+        return
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and k not in os.environ:
+                os.environ[k] = v
+
+
+_load_env()
+
+r = redis.Redis(
+    host=os.environ.get("REDIS_HOST", "localhost"),
+    port=int(os.environ.get("REDIS_PORT", "6379")),
+    password=os.environ.get("REDIS_PASSWORD") or None,
+    decode_responses=True,
+)
 realtime_counts = r.hgetall("realtime_product_abandon_count")
+
+mssql_host = os.environ.get("MSSQL_HOST", "localhost")
+mssql_port = os.environ.get("MSSQL_PORT", "14333")
+mssql_db = os.environ.get("MSSQL_DB", "ClickstreamDB")
+mssql_user = os.environ.get("MSSQL_USER", "sa")
+mssql_pwd = os.environ.get("MSSQL_SA_PASSWORD", "")
 
 conn_str = (
     "DRIVER={ODBC Driver 18 for SQL Server};"
-    "SERVER=localhost,14333;"
-    "DATABASE=ClickstreamDB;"
-    "UID=sa;"
-    "PWD=BigData@2026Password;"
+    f"SERVER={mssql_host},{mssql_port};"
+    f"DATABASE={mssql_db};"
+    f"UID={mssql_user};"
+    f"PWD={mssql_pwd};"
     "TrustServerCertificate=yes;"
 )
 
