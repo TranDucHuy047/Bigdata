@@ -56,6 +56,7 @@ public class DecisionBolt extends BaseRichBolt {
     private boolean requireAboveThreshold = true;
     private long cooldownSec = 600;
     private double minBucketPulls = 10.0;
+    private double minIdleSecBeforeIntervene = 6.0;
 
     static class BanditArm {
         final String code;
@@ -233,6 +234,29 @@ public class DecisionBolt extends BaseRichBolt {
         return minBucketPulls;
     }
 
+    double getMinIdleSecBeforeIntervene() {
+        return minIdleSecBeforeIntervene;
+    }
+
+    /**
+     * Chỉ phát voucher khi khách có tín hiệu do dự thực sự:
+     * đứng im >= minIdleSecBeforeIntervene giây HOẶC xem tiếp/thử 3D/xóa bớt giỏ sau khi thêm giỏ.
+     */
+    boolean hasHesitationSignal(String trigger, double idleS) {
+        if (idleS >= this.minIdleSecBeforeIntervene) {
+            return true;
+        }
+        if (trigger == null) {
+            return false;
+        }
+        return "event_remove_cart".equals(trigger)
+                || "event_view".equals(trigger)
+                || trigger.startsWith("event_3d_")
+                || "event_switch_sound_test".equals(trigger)
+                || "event_rgb_customizer_toggle".equals(trigger)
+                || "event_keycap_color_change".equals(trigger);
+    }
+
     @Override
     public void prepare(Map<String, Object> topoConf, TopologyContext context, OutputCollector collector) {
         this.collector = collector;
@@ -263,6 +287,9 @@ public class DecisionBolt extends BaseRichBolt {
             if (topoConf.containsKey("decision.bandit_min_bucket_pulls")) {
                 this.minBucketPulls = Math.max(1.0, Double.parseDouble(String.valueOf(topoConf.get("decision.bandit_min_bucket_pulls"))));
             }
+            if (topoConf.containsKey("decision.min_idle_sec")) {
+                this.minIdleSecBeforeIntervene = Math.max(0.0, Double.parseDouble(String.valueOf(topoConf.get("decision.min_idle_sec"))));
+            }
         }
 
         try (Jedis jedis = jedisPool.getResource()) {
@@ -275,8 +302,8 @@ public class DecisionBolt extends BaseRichBolt {
         }
 
         int tid = (context != null) ? context.getThisTaskId() : 0;
-        LOG.info("[DECISION BANDIT READY] Task {} mode={}, holdoutRatio={}, maxEffectiveThreshold={}, cooldownSec={}, minBucketPulls={}",
-                tid, mode, holdoutRatio, maxEffectiveThreshold, cooldownSec, minBucketPulls);
+        LOG.info("[DECISION BANDIT READY] Task {} mode={}, holdoutRatio={}, maxEffectiveThreshold={}, cooldownSec={}, minBucketPulls={}, minIdleSec={}",
+                tid, mode, holdoutRatio, maxEffectiveThreshold, cooldownSec, minBucketPulls, minIdleSecBeforeIntervene);
     }
 
     private double userBucket(String userId) {
@@ -511,6 +538,9 @@ public class DecisionBolt extends BaseRichBolt {
             if ("checkout".equals(trigger)) {
                 decision = "skip";
                 reason = "checked_out";
+            } else if (!hasHesitationSignal(trigger, idleS)) {
+                decision = "skip";
+                reason = "waiting_hesitation_signal";
             } else if (p < effectiveThreshold && requireAboveThreshold) {
                 decision = "skip";
                 reason = "below_threshold";

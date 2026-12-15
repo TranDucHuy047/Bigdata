@@ -433,4 +433,74 @@ public class DecisionBanditTest {
         assertEquals("1500000", jedisStub.hgetAll("bandit_arms_revenue_vnd").get(activeRec.arm_code));
         assertNull("Active arm key must be cleaned after checkout reward", jedisStub.get("bandit_active_arm:usr_9921_hesitant|sess_weighted_1"));
     }
+
+    @Test
+    public void waitsForHesitationSignalBeforeIssuingVoucher() {
+        final InMemoryJedisStub jedisStub = new InMemoryJedisStub();
+        JedisPool stubPool = new JedisPool("127.0.0.1", 63998) {
+            @Override
+            public Jedis getResource() {
+                return jedisStub;
+            }
+        };
+
+        final List<List<Object>> emitted = new ArrayList<>();
+        final List<Tuple> acked = new ArrayList<>();
+        OutputCollector collector = new OutputCollector(null) {
+            @Override
+            public List<Integer> emit(Tuple anchor, List<Object> tuple) {
+                emitted.add(tuple);
+                return Collections.singletonList(1);
+            }
+
+            @Override
+            public void ack(Tuple input) {
+                acked.add(input);
+            }
+        };
+
+        DecisionBolt bolt = new DecisionBolt();
+        bolt.setTestDependencies(stubPool, zeroNoiseRng(), new ObjectMapper());
+        Map<String, Object> conf = new HashMap<>();
+        conf.put("decision.mode", "active");
+        conf.put("decision.holdout_ratio", 0.0);
+        conf.put("decision.min_idle_sec", 6.0);
+        bolt.prepare(conf, null, collector);
+
+        assertFalse(bolt.hasHesitationSignal("event_add_to_cart", 0.0));
+        assertFalse(bolt.hasHesitationSignal("tick_idle", 3.0));
+        assertTrue(bolt.hasHesitationSignal("tick_idle", 6.5));
+        assertTrue(bolt.hasHesitationSignal("event_remove_cart", 1.0));
+        assertTrue(bolt.hasHesitationSignal("event_view", 1.0));
+
+        // 1) Vừa bấm add_to_cart (idle = 0s): chưa phát voucher, không ghi khóa dedup
+        Map<String, Object> addFields = new HashMap<>();
+        addFields.put("user_id", "usr_9921_hesitant");
+        addFields.put("session_id", "sess_wait_1");
+        addFields.put("cart_value", 2_490_000);
+        addFields.put("item_count", 1);
+        addFields.put("idle_s", 0.0);
+        addFields.put("last_product_id", "prod_5505");
+        addFields.put("last_price_vnd", 2_490_000);
+        addFields.put("p_abandon", 0.85);
+        addFields.put("model_id", "test-model");
+        addFields.put("threshold", 0.40);
+        addFields.put("margin_rate", 0.25);
+        addFields.put("trigger", "event_add_to_cart");
+
+        bolt.execute(buildMockTuple(addFields));
+        assertEquals(1, acked.size());
+        assertEquals(0, emitted.size());
+        assertNull(jedisStub.get("intervention_done:usr_9921_hesitant|sess_wait_1"));
+
+        // 2) Sau 6.5 giây đứng im (tick_idle): bật voucher bình thường
+        Map<String, Object> tickFields = new HashMap<>(addFields);
+        tickFields.put("idle_s", 6.5);
+        tickFields.put("trigger", "tick_idle");
+        bolt.execute(buildMockTuple(tickFields));
+
+        assertEquals(2, acked.size());
+        assertEquals(1, emitted.size());
+        assertEquals("intervened", jedisStub.get("intervention_done:usr_9921_hesitant|sess_wait_1"));
+    }
 }

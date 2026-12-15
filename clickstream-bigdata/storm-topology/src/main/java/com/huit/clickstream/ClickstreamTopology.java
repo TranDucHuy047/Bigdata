@@ -55,6 +55,7 @@ public class ClickstreamTopology {
         String holdout = envOr("DECISION_HOLDOUT", "0.20");
         String maxEffectiveThreshold = envOr("DECISION_MAX_EFFECTIVE_THRESHOLD", "0.40");
         String cooldownSec = envOr("DECISION_COOLDOWN_SEC", "600");
+        String minIdleSec = envOr("DECISION_MIN_IDLE_SEC", "6.0");
         String modelPath = envOr("MODEL_PATH", isClusterMode ? "/models/scoring_model.json" : "models/scoring_model.json");
 
         KafkaSpoutConfig<String, String> spoutConfig = KafkaSpoutConfig
@@ -92,6 +93,7 @@ public class ClickstreamTopology {
         config.put("decision.holdout_ratio", Double.parseDouble(holdout));
         config.put("decision.max_effective_threshold", Double.parseDouble(maxEffectiveThreshold));
         config.put("decision.cooldown_sec", Long.parseLong(cooldownSec));
+        config.put("decision.min_idle_sec", Double.parseDouble(minIdleSec));
         config.put("decision.require_above_threshold", "true");
         config.put("model.path", modelPath);
         config.put("storm.metricstore.class", "org.apache.storm.metricstore.NoOpMetricStore");
