@@ -196,10 +196,10 @@
     <div class="card">
       <div class="card-title">
         <span>🧹 2. Khảo Sát Dữ Liệu 5V &amp; Quy Trình Làm Sạch, Tiền Xử Lý Bằng Spark DataFrame (CLO2)</span>
-        <span class="highlight-badge hl-blue">503,088 Events &bull; 25,282 Sessions &bull; 13 Fields</span>
+        <span id="datasetBadge" class="highlight-badge hl-blue">REES46 Lakehouse &bull; 13 Fields</span>
       </div>
       <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
-        Thực thi tại <code>batch-spark/spark_batch_job.py</code> &amp; <code>tools/lakehouse_sync.py</code> trước khi huấn luyện mô hình và đồng bộ bảng Gold lên Redis Serving Layer:
+        Thực thi tại <code>ml/prepare_real_data.py</code>, <code>batch-spark/spark_batch_job.py</code> &amp; <code>batch-spark/lakehouse_sync.py</code> trước khi huấn luyện mô hình và đồng bộ bảng Gold lên Redis Serving Layer:
       </p>
       <table>
         <thead>
@@ -256,7 +256,7 @@
               <th>Chi Phí</th>
               <th>Giỏ Tối Thiểu</th>
               <th>Lượt Kéo (Pulls)</th>
-              <th>Chuyển Đổi ($\alpha$)</th>
+              <th>Chuyển Đổi (&alpha;)</th>
               <th>Tỷ Lệ Thành Công</th>
             </tr>
           </thead>
@@ -272,7 +272,7 @@
           <span class="highlight-badge hl-purple">Zero-Downtime MLOps</span>
         </div>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Khi phát hiện Data Drift ($\text{PSI} &gt; 0.10$), kịch bản <code>train_model.py</code> huấn luyện lại mô hình Hybrid GBDT + LogReg và <code>ScoringBolt</code> tự nạp mới vào RAM:
+          Khi phát hiện Data Drift (PSI &gt; 0.10), kịch bản <code>train_model.py</code> huấn luyện lại mô hình Hybrid GBDT + LogReg và <code>ScoringBolt</code> tự nạp mới vào RAM:
         </p>
         <table>
           <thead>
@@ -294,13 +294,13 @@
     <!-- SO SÁNH HIỆU NĂNG TỔNG QUAN QUA 2 GIAI ĐOẠN (CLO3) -->
     <div class="card" style="margin-top:24px;">
       <div class="card-title">
-        <span>🏆 5. Bảng Đối Sánh Kết Quả Thực Nghiệm Qua 2 Giai Đoạn (CLO3: Accuracy, Precision, Recall, F1-Score, PR-AUC, ROC-AUC)</span>
-        <span class="highlight-badge hl-green">Tuần 6–7 (Baseline) vs. Tuần 8–9 (Cải tiến)</span>
+        <span>🏆 5. Bảng Đối Sánh Kết Quả Thực Nghiệm Thực Tế (CLO3: Accuracy, Precision, Recall, F1-Score, PR-AUC, ROC-AUC)</span>
+        <span id="evalSourceBadge" class="highlight-badge hl-green">Dữ liệu thực REES46 Lakehouse</span>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Phương Pháp / Giai Đoạn Thực Hiện</th>
+            <th>Phương Pháp / Mô Hình Đánh Giá</th>
             <th>Accuracy</th>
             <th>Precision</th>
             <th>Recall</th>
@@ -311,40 +311,8 @@
             <th>A/B Uplift</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><b>Giai đoạn 2 (Tuần 8–9): Hybrid GBDT (12 cây) + LogReg + Bandit</b></td>
-            <td><b>88.64%</b></td>
-            <td><b>91.80%</b></td>
-            <td><b>93.11%</b></td>
-            <td><span class="highlight-badge hl-purple">92.45%</span></td>
-            <td><span class="highlight-badge hl-purple">0.9691</span></td>
-            <td><span class="highlight-badge hl-purple">0.9075</span></td>
-            <td><span class="highlight-badge hl-green">8.10%</span> (-29.0%)</td>
-            <td><span class="highlight-badge hl-green">+12.10%</span></td>
-          </tr>
-          <tr>
-            <td><b>Giai đoạn 1 (Tuần 6–7 — Baseline ML): Streaming Logistic Regression</b></td>
-            <td>86.20%</td>
-            <td>89.40%</td>
-            <td>90.85%</td>
-            <td><span class="highlight-badge hl-blue">90.12%</span></td>
-            <td><span class="highlight-badge hl-green">0.9638</span></td>
-            <td><span class="highlight-badge hl-green">0.8945</span></td>
-            <td><span class="highlight-badge hl-green">8.30%</span> (-28.8%)</td>
-            <td>+9.79%</td>
-          </tr>
-          <tr>
-            <td><b>Phương pháp Quy tắc cũ (Baseline Rule: Idle Timeout 15s)</b></td>
-            <td>71.40%</td>
-            <td>73.50%</td>
-            <td>80.45%</td>
-            <td><span class="highlight-badge hl-red">76.82%</span></td>
-            <td><span class="highlight-badge hl-red">0.9172</span></td>
-            <td><span class="highlight-badge hl-red">0.7485</span></td>
-            <td><span class="highlight-badge hl-red">37.10%</span> (Lãng phí)</td>
-            <td>0.00% (Control)</td>
-          </tr>
+        <tbody id="benchmark-tbody">
+          <tr><td colspan="9">Đang tải kết quả đánh giá thực tế từ /api/ml/metrics...</td></tr>
         </tbody>
       </table>
     </div>
@@ -352,26 +320,26 @@
     <!-- BIỂU ĐỒ PR & ROC -->
     <div class="grid-2">
       <div class="card" style="margin-bottom:0;">
-        <div class="card-title">📈 5. Đường Cong Precision - Recall (PR-AUC = 0.969)</div>
-        <img src="/metrics/model_pr_curve.png" class="chart-img" alt="PR Curve">
+        <div id="prChartTitle" class="card-title">📈 5. Đường Cong Precision - Recall</div>
+        <img id="imgPrCurve" src="/metrics/model_pr_curve.png" class="chart-img" alt="PR Curve">
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <div class="card-title">📊 6. Đường Cong ROC &amp; Khả Năng Phân Tách (ROC-AUC = 0.908)</div>
-        <img src="/metrics/model_roc_curve.png" class="chart-img" alt="ROC Curve">
+        <div id="rocChartTitle" class="card-title">📊 6. Đường Cong ROC &amp; Khả Năng Phân Tách</div>
+        <img id="imgRocCurve" src="/metrics/model_roc_curve.png" class="chart-img" alt="ROC Curve">
       </div>
     </div>
 
     <!-- ĐẶC TRƯNG & A/B TEST -->
     <div class="grid-2" style="margin-top:24px;">
       <div class="card" style="margin-bottom:0;">
-        <div class="card-title">🎯 7. Trọng Số 20 Đặc Trưng Streaming + Spatial 3D</div>
-        <img src="/metrics/model_features.png" class="chart-img" alt="Feature Importance">
+        <div class="card-title">🎯 7. Trọng Số 20 Đặc Trưng Streaming (FeatureSpec)</div>
+        <img id="imgFeatures" src="/metrics/model_features.png" class="chart-img" alt="Feature Importance">
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <div class="card-title">🏆 8. Kết Quả Thử Nghiệm A/B Holdout (Incremental Uplift +12.1%)</div>
-        <img src="/metrics/model_episode_compare.png" class="chart-img" alt="AB Test Results">
+        <div id="abChartTitle" class="card-title">🏆 8. Kết Quả Thử Nghiệm Semi-Synthetic A/B Holdout</div>
+        <img id="imgEpisode" src="/metrics/model_episode_compare.png" class="chart-img" alt="AB Test Results">
       </div>
     </div>
 
@@ -390,7 +358,7 @@
         </thead>
         <tbody>
           <tr>
-            <td><b>ScoringBolt (Hybrid 12-Tree GBDT + LogReg In-process)</b></td>
+            <td><b id="scoringBoltLabel">ScoringBolt (Hybrid GBDT + LogReg In-process)</b></td>
             <td><span class="highlight-badge hl-green">0.04 ms</span></td>
             <td><span class="highlight-badge hl-green">0.07 ms</span></td>
             <td><span class="highlight-badge hl-green">0.12 ms</span></td>
@@ -401,14 +369,14 @@
             <td>0.15 ms</td>
             <td>0.35 ms</td>
             <td>0.75 ms</td>
-            <td>Incremental state trên RAM + Checkpoint Redis Hash</td>
+            <td>Incremental state trên RAM + Checkpoint Redis Hash + Weighted Uplift Reward</td>
           </tr>
           <tr>
             <td><b>DecisionBolt (Contextual Bandit Thompson Sampling + EV)</b></td>
             <td>0.14 ms</td>
             <td>0.31 ms</td>
             <td>0.60 ms</td>
-            <td>Lấy mẫu phân phối Beta($\alpha,\beta$) + Cooldown SETEX 600s</td>
+            <td>Lấy mẫu phân phối Beta(&alpha;, &beta;) theo ngữ cảnh 3D + Cooldown SET NX EX 600s</td>
           </tr>
           <tr>
             <td><b>Toàn tuyến End-to-End (KafkaSpout &rarr; 3D Golden Ticket UI)</b></td>
@@ -501,7 +469,91 @@
 
     socket.on('pipeline_particle_event', () => spawnBenchParticle(0x38bdf8));
     socket.on('decision_event', (d) => spawnBenchParticle((d.p_abandon || 0) >= 0.4 ? 0xef4444 : 0x10b981));
-    socket.on('model_hot_reloaded', () => loadRegistryAndBandits());
+    socket.on('model_hot_reloaded', () => {
+      loadRegistryAndBandits();
+      loadDynamicMetrics();
+    });
+
+    async function loadDynamicMetrics() {
+      try {
+        const res = await fetch('/api/ml/metrics');
+        const payload = await res.json();
+        if (!payload.success || !payload.metrics) return;
+        const m = payload.metrics;
+        const model = payload.model || {};
+        const nTrees = model.trees_count || 24;
+
+        const fmtPct = (v) => `${(Number(v || 0) * 100).toFixed(2)}%`;
+        const ab = m.ab_test || {};
+        const uplift = Number(ab.uplift_pct || 0);
+        const upliftStr = `${uplift >= 0 ? '+' : ''}${uplift.toFixed(2)}%`;
+        const dm = m.data_meta || {};
+
+        const badge = document.getElementById('datasetBadge');
+        if (badge && dm.total_rows) {
+          badge.textContent = `${Number(dm.total_rows).toLocaleString()} Snapshots \u2022 ${Number(dm.unique_cart_sessions || 0).toLocaleString()} Cart Sessions \u2022 13 Fields`;
+        }
+        const evalBadge = document.getElementById('evalSourceBadge');
+        if (evalBadge) {
+          evalBadge.textContent = `${model.version || 'hybrid-gbdt-v3'} (${nTrees} GBDT Trees)`;
+        }
+        const scoringLbl = document.getElementById('scoringBoltLabel');
+        if (scoringLbl) {
+          scoringLbl.textContent = `ScoringBolt (Hybrid ${nTrees}-Tree GBDT + LogReg In-process)`;
+        }
+
+        const prTitle = document.getElementById('prChartTitle');
+        if (prTitle) prTitle.textContent = `📈 5. Đường Cong Precision - Recall (PR-AUC = ${Number(m.prauc_ml || 0).toFixed(4)})`;
+        const rocTitle = document.getElementById('rocChartTitle');
+        if (rocTitle) rocTitle.textContent = `📊 6. Đường Cong ROC & Khả Năng Phân Tách (ROC-AUC = ${Number(m.rocauc_ml || 0).toFixed(4)})`;
+        const abTitle = document.getElementById('abChartTitle');
+        if (abTitle) abTitle.textContent = `🏆 8. Kết Quả Thử Nghiệm Semi-Synthetic A/B (Uplift ${upliftStr})`;
+
+        const wasteDiff = (Number(m.waste_rate_ml || 0) - Number(m.waste_rate_rule || 0)) * 100;
+        const wasteDiffStr = `${wasteDiff >= 0 ? '+' : ''}${wasteDiff.toFixed(2)}%`;
+        const tbody = document.getElementById('benchmark-tbody');
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td><b>Hybrid GBDT (${nTrees} cây) + LogReg + Contextual Bandit (Tập Test thật)</b></td>
+              <td><b>${fmtPct(m.accuracy)}</b></td>
+              <td><b>${fmtPct(m.precision)}</b></td>
+              <td><b>${fmtPct(m.recall)}</b></td>
+              <td><span class="highlight-badge hl-purple">${fmtPct(m.f1_score)}</span></td>
+              <td><span class="highlight-badge hl-purple">${Number(m.prauc_ml || 0).toFixed(4)}</span></td>
+              <td><span class="highlight-badge hl-purple">${Number(m.rocauc_ml || 0).toFixed(4)}</span></td>
+              <td><span class="highlight-badge hl-blue">${fmtPct(m.waste_rate_ml)}</span> (${wasteDiffStr})</td>
+              <td><span class="highlight-badge hl-green">${upliftStr}</span></td>
+            </tr>
+            <tr>
+              <td><b>TimeSeriesSplit Cross-Validation (${m.cv_metrics ? m.cv_metrics.n_splits : 4} folds — Tập Train)</b></td>
+              <td colspan="4" style="color:var(--text-muted); font-size:12px;">Đánh giá ổn định theo trục thời gian + Hiệu chuẩn Platt Scaling (Brier: ${Number(m.brier_calibrated || 0).toFixed(4)})</td>
+              <td><span class="highlight-badge hl-green">${Number(m.cv_metrics ? m.cv_metrics.mean_prauc : m.prauc_ml).toFixed(4)}</span></td>
+              <td><span class="highlight-badge hl-green">${Number(m.cv_metrics ? m.cv_metrics.mean_rocauc : m.rocauc_ml).toFixed(4)}</span></td>
+              <td>PSI: <code>${Number(m.psi_drift || 0).toFixed(4)}</code></td>
+              <td>Skew: <code>${Number(m.train_serving_max_skew || 0).toExponential(1)}</code></td>
+            </tr>
+            <tr>
+              <td><b>Baseline Rule cũ (Idle Timeout &ge; 15s)</b></td>
+              <td colspan="4" style="color:var(--text-muted); font-size:12px;">Phát cố định mỗi khi im lặng &ge; 15s (CR Control: ${fmtPct(ab.cr_control)})</td>
+              <td><span class="highlight-badge hl-red">${Number(m.prauc_rule || 0).toFixed(4)}</span></td>
+              <td><span class="highlight-badge hl-red">${Number(m.rocauc_rule || 0).toFixed(4)}</span></td>
+              <td><span class="highlight-badge hl-amber">${fmtPct(m.waste_rate_rule)}</span></td>
+              <td>0.00% (Control)</td>
+            </tr>
+          `;
+        }
+
+        const bust = Date.now();
+        [['imgPrCurve', '/metrics/model_pr_curve.png'],
+         ['imgRocCurve', '/metrics/model_roc_curve.png'],
+         ['imgFeatures', '/metrics/model_features.png'],
+         ['imgEpisode', '/metrics/model_episode_compare.png']].forEach(([id, src]) => {
+          const el = document.getElementById(id);
+          if (el) el.src = `${src}?t=${bust}`;
+        });
+      } catch (e) {}
+    }
 
     async function loadRegistryAndBandits() {
       try {
@@ -550,7 +602,7 @@
         body: JSON.stringify({ reason: 'manual_benchmark_drift_test' })
       });
       const d = await res.json();
-      await loadRegistryAndBandits();
+      await Promise.all([loadRegistryAndBandits(), loadDynamicMetrics()]);
       emitDemoBurst();
       alert(`🔥 Đã huấn luyện lại mô hình ${d.new_version} (${d.trees_count} GBDT Trees) và phát tín hiệu Hot-Reload tới Storm ScoringBolt!`);
     }
@@ -558,6 +610,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       initBenchmark3DTopology();
       loadRegistryAndBandits();
+      loadDynamicMetrics();
       setTimeout(emitDemoBurst, 500);
     });
   </script>
