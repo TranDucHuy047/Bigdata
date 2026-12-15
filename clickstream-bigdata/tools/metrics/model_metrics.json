@@ -1,33 +1,33 @@
 {
-  "prauc_ml": 0.9798,
-  "rocauc_ml": 0.9157,
-  "prauc_rule": 0.9491,
-  "rocauc_rule": 0.81,
-  "accuracy": 0.8424,
-  "precision": 0.8512,
-  "recall": 0.9742,
-  "f1_score": 0.9086,
-  "brier_uncalibrated": 0.09642,
-  "brier_calibrated": 0.09185,
-  "train_serving_max_skew": 6e-07,
+  "prauc_ml": 0.9805,
+  "rocauc_ml": 0.918,
+  "prauc_rule": 0.9495,
+  "rocauc_rule": 0.8098,
+  "accuracy": 0.846,
+  "precision": 0.8506,
+  "recall": 0.9811,
+  "f1_score": 0.9112,
+  "brier_uncalibrated": 0.09472,
+  "brier_calibrated": 0.09108,
+  "train_serving_max_skew": 3e-07,
   "cv_metrics": {
     "n_splits": 4,
-    "mean_prauc": 0.9781,
-    "mean_rocauc": 0.9064
+    "mean_prauc": 0.9784,
+    "mean_rocauc": 0.9082
   },
-  "psi_drift": 0.1292,
+  "psi_drift": 0.1164,
   "feature_drift": {
     "per_feature_psi": {
-      "cart_value_log": 0.0853,
+      "cart_value_log": 0.0833,
       "remove_ratio": 0.0,
-      "n_view_after_add": 0.0104,
-      "idle_s": 0.0017,
-      "dwell_avg_s": 0.1322,
+      "n_view_after_add": 0.0105,
+      "idle_s": 0.0015,
+      "dwell_avg_s": 0.1329,
       "is_mobile": 0.0,
       "ref_ads": 0.0,
-      "hist_conv_rate": 0.389
+      "hist_conv_rate": 0.3145
     },
-    "max_feature_psi": 0.389,
+    "max_feature_psi": 0.3145,
     "drifted_features": [
       "dwell_avg_s",
       "hist_conv_rate"
@@ -35,32 +35,32 @@
   },
   "data_meta": {
     "data_source": "lakehouse_rees46",
-    "lakehouse_dir": "d:\\D\\BigData\\clickstream-bigdata\\runtime\\lakehouse\\bronze_events",
-    "lakehouse_rows": 17045,
-    "unique_cart_sessions": 561,
-    "total_rows": 17045,
-    "train_rows": 12896,
-    "test_rows": 4149
+    "lakehouse_dir": "D:\\D\\BigData\\clickstream-bigdata\\runtime\\lakehouse\\bronze_events",
+    "lakehouse_rows": 17048,
+    "unique_cart_sessions": 562,
+    "total_rows": 17048,
+    "train_rows": 12904,
+    "test_rows": 4144
   },
-  "waste_rate_ml": 0.413,
-  "waste_rate_rule": 0.4,
+  "waste_rate_ml": 0.4143,
+  "waste_rate_rule": 0.3953,
   "waste_details": {
-    "waste_rate_ml": 0.413,
-    "waste_rate_rule": 0.4,
-    "rule_triggers": 130,
-    "rule_false_positives": 52,
-    "ml_triggers": 138,
-    "ml_false_positives": 57,
+    "waste_rate_ml": 0.4143,
+    "waste_rate_rule": 0.3953,
+    "rule_triggers": 129,
+    "rule_false_positives": 51,
+    "ml_triggers": 140,
+    "ml_false_positives": 58,
     "unit": "session"
   },
   "ab_test": {
-    "cr_treatment": 0.5915,
-    "cr_control": 0.4714,
-    "uplift_pct": 12.01,
-    "cost_per_incremental_vnd": 484254.6,
+    "cr_treatment": 0.662,
+    "cr_control": 0.3857,
+    "uplift_pct": 27.63,
+    "cost_per_incremental_vnd": 212600.1,
     "n_control_sessions": 70,
     "n_treatment_sessions": 71,
-    "vouchers_issued": 70,
+    "vouchers_issued": 71,
     "method": "semi_synthetic_split_test"
   }
 }

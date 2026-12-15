@@ -1,33 +1,133 @@
 [
   {
-    "user_id": "user_buyer",
-    "hist_orders": 12,
-    "hist_sessions": 14,
-    "hist_conv_rate": 0.7647,
-    "hist_sessions_log": 2.7081,
-    "total_events": 85,
-    "spatial_3d_events": 4,
-    "synced_at": 1793549888
+    "user_id": "usr_512388166",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
   },
   {
-    "user_id": "user_browser",
-    "hist_orders": 0,
-    "hist_sessions": 11,
-    "hist_conv_rate": 0.0714,
-    "hist_sessions_log": 2.4849,
-    "total_events": 50,
-    "spatial_3d_events": 8,
-    "synced_at": 1793549888
+    "user_id": "usr_512388129",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
   },
   {
-    "user_id": "usr_9921",
+    "user_id": "usr_512388219",
     "hist_orders": 0,
     "hist_sessions": 1,
     "hist_conv_rate": 0.25,
     "hist_sessions_log": 0.6931,
     "total_events": 2,
-    "spatial_3d_events": 1,
-    "synced_at": 1793549888
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388019",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388165",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388192",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388060",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388194",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388207",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388006",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 3,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388024",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388153",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388259",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
   },
   {
     "user_id": "user_hesitant",
@@ -37,6 +137,2466 @@
     "hist_sessions_log": 2.3026,
     "total_events": 64,
     "spatial_3d_events": 19,
-    "synced_at": 1793549888
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388064",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388107",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388193",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388102",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388142",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 3,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388138",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 3,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388072",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388198",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388263",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388230",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388223",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388127",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388048",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388182",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388133",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388247",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388108",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388157",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388191",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388051",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388216",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388231",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388132",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388253",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388015",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388027",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388126",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388181",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388155",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388162",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388062",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388113",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388175",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388236",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388136",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 3,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388254",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388239",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388177",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 22,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388143",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388224",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 35,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388014",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388217",
+    "hist_orders": 3,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.7918,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388174",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388167",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 19,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388145",
+    "hist_orders": 2,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.9459,
+    "total_events": 37,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388004",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388170",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388240",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388055",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388222",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388197",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388009",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388078",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 19,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388038",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "user_buyer",
+    "hist_orders": 12,
+    "hist_sessions": 14,
+    "hist_conv_rate": 0.7647,
+    "hist_sessions_log": 2.7081,
+    "total_events": 85,
+    "spatial_3d_events": 4,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388220",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388121",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388184",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388069",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388189",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388076",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388226",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 7,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388104",
+    "hist_orders": 3,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.4444,
+    "hist_sessions_log": 1.9459,
+    "total_events": 29,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388158",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388103",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388256",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388178",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388095",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388071",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388089",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388199",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 32,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388010",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388021",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388063",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388172",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388137",
+    "hist_orders": 5,
+    "hist_sessions": 8,
+    "hist_conv_rate": 0.5455,
+    "hist_sessions_log": 2.1972,
+    "total_events": 40,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388039",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388101",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 5,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388179",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388245",
+    "hist_orders": 0,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.1111,
+    "hist_sessions_log": 1.9459,
+    "total_events": 38,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388237",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388141",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388258",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 2,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388118",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388044",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388054",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388187",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388020",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388151",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388033",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 2,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388146",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388040",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388169",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388029",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388168",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388094",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388244",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388008",
+    "hist_orders": 3,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.5714,
+    "hist_sessions_log": 1.6094,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388264",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 7,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388059",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388123",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388188",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 22,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388252",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388232",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388164",
+    "hist_orders": 3,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.5714,
+    "hist_sessions_log": 1.6094,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388204",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388036",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388058",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388067",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388234",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388195",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 2,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388031",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388106",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388049",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388090",
+    "hist_orders": 3,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.5714,
+    "hist_sessions_log": 1.6094,
+    "total_events": 28,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388203",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388005",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388150",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388115",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 36,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388083",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388134",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388209",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388043",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388250",
+    "hist_orders": 4,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.625,
+    "hist_sessions_log": 1.7918,
+    "total_events": 38,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388154",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388066",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 28,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388075",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 31,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388041",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_9921_hesitant",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 2,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388205",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388022",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388221",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388152",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388213",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388202",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388018",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388135",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388242",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388013",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388180",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388131",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 22,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388156",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388068",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388074",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388088",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388092",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 5,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388111",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388061",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388225",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388110",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388052",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388243",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 19,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388030",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388144",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388045",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388017",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388125",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388161",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 20,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388233",
+    "hist_orders": 2,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.9459,
+    "total_events": 35,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388085",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388262",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388257",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_9921",
+    "hist_orders": 3,
+    "hist_sessions": 8,
+    "hist_conv_rate": 0.3636,
+    "hist_sessions_log": 2.1972,
+    "total_events": 42,
+    "spatial_3d_events": 6,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388028",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388124",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388105",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 7,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388183",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388093",
+    "hist_orders": 3,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.7918,
+    "total_events": 37,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388228",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388229",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388260",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388265",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388215",
+    "hist_orders": 1,
+    "hist_sessions": 7,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 2.0794,
+    "total_events": 34,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388035",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388097",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388011",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388160",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388206",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388140",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 5,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388248",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388098",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388073",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 12,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388218",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 28,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388173",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388034",
+    "hist_orders": 3,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.6667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388100",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388251",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388122",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388246",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 39,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388003",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 7,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388084",
+    "hist_orders": 0,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.1111,
+    "hist_sessions_log": 1.9459,
+    "total_events": 31,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388016",
+    "hist_orders": 2,
+    "hist_sessions": 7,
+    "hist_conv_rate": 0.3,
+    "hist_sessions_log": 2.0794,
+    "total_events": 37,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388200",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388214",
+    "hist_orders": 2,
+    "hist_sessions": 7,
+    "hist_conv_rate": 0.3,
+    "hist_sessions_log": 2.0794,
+    "total_events": 43,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388001",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388023",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388025",
+    "hist_orders": 2,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.3863,
+    "total_events": 19,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388130",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388002",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388241",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388249",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388007",
+    "hist_orders": 0,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.125,
+    "hist_sessions_log": 1.7918,
+    "total_events": 38,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388186",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388196",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 5,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388176",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 3,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388163",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 17,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388117",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 21,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388185",
+    "hist_orders": 1,
+    "hist_sessions": 7,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 2.0794,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388148",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388211",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 31,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388047",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388147",
+    "hist_orders": 1,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 1.7918,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388000",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 18,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388012",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "user_browser",
+    "hist_orders": 0,
+    "hist_sessions": 11,
+    "hist_conv_rate": 0.0714,
+    "hist_sessions_log": 2.4849,
+    "total_events": 50,
+    "spatial_3d_events": 8,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388120",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 33,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388053",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 6,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388128",
+    "hist_orders": 1,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.2857,
+    "hist_sessions_log": 1.6094,
+    "total_events": 26,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388081",
+    "hist_orders": 2,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.4286,
+    "hist_sessions_log": 1.6094,
+    "total_events": 27,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388235",
+    "hist_orders": 2,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.9459,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388056",
+    "hist_orders": 0,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.1429,
+    "hist_sessions_log": 1.6094,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388112",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388208",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 25,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388190",
+    "hist_orders": 3,
+    "hist_sessions": 4,
+    "hist_conv_rate": 0.5714,
+    "hist_sessions_log": 1.6094,
+    "total_events": 23,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388026",
+    "hist_orders": 1,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.2222,
+    "hist_sessions_log": 1.9459,
+    "total_events": 24,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388077",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388082",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388119",
+    "hist_orders": 3,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 1.7918,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388091",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 1,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388046",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 4,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388149",
+    "hist_orders": 2,
+    "hist_sessions": 5,
+    "hist_conv_rate": 0.375,
+    "hist_sessions_log": 1.7918,
+    "total_events": 30,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388261",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388171",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 10,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388087",
+    "hist_orders": 0,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.25,
+    "hist_sessions_log": 0.6931,
+    "total_events": 5,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388042",
+    "hist_orders": 1,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.4,
+    "hist_sessions_log": 1.0986,
+    "total_events": 13,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388070",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388109",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 11,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388139",
+    "hist_orders": 1,
+    "hist_sessions": 7,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 2.0794,
+    "total_events": 37,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388159",
+    "hist_orders": 3,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.4444,
+    "hist_sessions_log": 1.9459,
+    "total_events": 34,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388114",
+    "hist_orders": 0,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.2,
+    "hist_sessions_log": 1.0986,
+    "total_events": 9,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388227",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 8,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388032",
+    "hist_orders": 4,
+    "hist_sessions": 6,
+    "hist_conv_rate": 0.5556,
+    "hist_sessions_log": 1.9459,
+    "total_events": 31,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388099",
+    "hist_orders": 1,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.3333,
+    "hist_sessions_log": 1.3863,
+    "total_events": 16,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388065",
+    "hist_orders": 2,
+    "hist_sessions": 2,
+    "hist_conv_rate": 0.6,
+    "hist_sessions_log": 1.0986,
+    "total_events": 15,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388096",
+    "hist_orders": 1,
+    "hist_sessions": 1,
+    "hist_conv_rate": 0.5,
+    "hist_sessions_log": 0.6931,
+    "total_events": 7,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
+  },
+  {
+    "user_id": "usr_512388080",
+    "hist_orders": 0,
+    "hist_sessions": 3,
+    "hist_conv_rate": 0.1667,
+    "hist_sessions_log": 1.3863,
+    "total_events": 14,
+    "spatial_3d_events": 0,
+    "synced_at": 1796697779
   }
 ]
