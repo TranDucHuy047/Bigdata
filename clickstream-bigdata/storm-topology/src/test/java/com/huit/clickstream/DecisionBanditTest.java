@@ -384,7 +384,7 @@ public class DecisionBanditTest {
         decisionBolt.prepare(conf, null, collector);
 
         // Lưu sẵn ngữ cảnh phiên từ FeatureBolt lên Redis
-        DecisionBolt.SessionContext sessCtx = new DecisionBolt.SessionContext(1_500_000, 0.20, 1, true, 12.0);
+        DecisionBolt.SessionContext sessCtx = new DecisionBolt.SessionContext(1_500_000, 0.20, 1, true, 16.0);
         jedisStub.setex("bandit_session_ctx:usr_9921_hesitant|sess_weighted_1", 1800, sessCtx.encode());
 
         Map<String, Object> fields = new HashMap<>();
@@ -392,7 +392,7 @@ public class DecisionBanditTest {
         fields.put("session_id", "sess_weighted_1");
         fields.put("cart_value", 1_500_000);
         fields.put("item_count", 1);
-        fields.put("idle_s", 12.0);
+        fields.put("idle_s", 16.0);
         fields.put("last_product_id", "prod_5503");
         fields.put("last_price_vnd", 1_500_000);
         fields.put("p_abandon", 0.50); // Trọng số kỳ vọng = 0.525
@@ -464,16 +464,16 @@ public class DecisionBanditTest {
         Map<String, Object> conf = new HashMap<>();
         conf.put("decision.mode", "active");
         conf.put("decision.holdout_ratio", 0.0);
-        conf.put("decision.min_idle_sec", 6.0);
+        conf.put("decision.min_idle_sec", 15.0);
         bolt.prepare(conf, null, collector);
 
         assertFalse(bolt.hasHesitationSignal("event_add_to_cart", 0.0));
-        assertFalse(bolt.hasHesitationSignal("tick_idle", 3.0));
-        assertTrue(bolt.hasHesitationSignal("tick_idle", 6.5));
+        assertFalse(bolt.hasHesitationSignal("tick_idle", 12.0));
+        assertTrue(bolt.hasHesitationSignal("tick_idle", 15.5));
         assertTrue(bolt.hasHesitationSignal("event_remove_cart", 1.0));
         assertTrue(bolt.hasHesitationSignal("event_view", 1.0));
 
-        // 1) Vừa bấm add_to_cart (idle = 0s): chưa phát voucher, không ghi khóa dedup
+        // 1) Vừa bấm add_to_cart (idle = 0s) và tick 12s (< 15s): chưa phát voucher, không ghi khóa dedup
         Map<String, Object> addFields = new HashMap<>();
         addFields.put("user_id", "usr_9921_hesitant");
         addFields.put("session_id", "sess_wait_1");
@@ -489,17 +489,21 @@ public class DecisionBanditTest {
         addFields.put("trigger", "event_add_to_cart");
 
         bolt.execute(buildMockTuple(addFields));
-        assertEquals(1, acked.size());
+        Map<String, Object> earlyTickFields = new HashMap<>(addFields);
+        earlyTickFields.put("idle_s", 12.0);
+        earlyTickFields.put("trigger", "tick_idle");
+        bolt.execute(buildMockTuple(earlyTickFields));
+        assertEquals(2, acked.size());
         assertEquals(0, emitted.size());
         assertNull(jedisStub.get("intervention_done:usr_9921_hesitant|sess_wait_1"));
 
-        // 2) Sau 6.5 giây đứng im (tick_idle): bật voucher bình thường
+        // 2) Sau 15.5 giây đứng im (tick_idle): bật voucher bình thường
         Map<String, Object> tickFields = new HashMap<>(addFields);
-        tickFields.put("idle_s", 6.5);
+        tickFields.put("idle_s", 15.5);
         tickFields.put("trigger", "tick_idle");
         bolt.execute(buildMockTuple(tickFields));
 
-        assertEquals(2, acked.size());
+        assertEquals(3, acked.size());
         assertEquals(1, emitted.size());
         assertEquals("intervened", jedisStub.get("intervention_done:usr_9921_hesitant|sess_wait_1"));
     }

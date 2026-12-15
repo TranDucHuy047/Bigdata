@@ -56,7 +56,7 @@ public class DecisionBolt extends BaseRichBolt {
     private boolean requireAboveThreshold = true;
     private long cooldownSec = 600;
     private double minBucketPulls = 10.0;
-    private double minIdleSecBeforeIntervene = 6.0;
+    private double minIdleSecBeforeIntervene = 15.0;
 
     static class BanditArm {
         final String code;

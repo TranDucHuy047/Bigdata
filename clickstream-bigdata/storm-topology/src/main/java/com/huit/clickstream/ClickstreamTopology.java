@@ -55,7 +55,7 @@ public class ClickstreamTopology {
         String holdout = envOr("DECISION_HOLDOUT", "0.20");
         String maxEffectiveThreshold = envOr("DECISION_MAX_EFFECTIVE_THRESHOLD", "0.40");
         String cooldownSec = envOr("DECISION_COOLDOWN_SEC", "600");
-        String minIdleSec = envOr("DECISION_MIN_IDLE_SEC", "6.0");
+        String minIdleSec = envOr("DECISION_MIN_IDLE_SEC", "15.0");
         String modelPath = envOr("MODEL_PATH", isClusterMode ? "/models/scoring_model.json" : "models/scoring_model.json");
 
         KafkaSpoutConfig<String, String> spoutConfig = KafkaSpoutConfig
