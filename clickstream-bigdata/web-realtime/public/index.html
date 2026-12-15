@@ -1068,11 +1068,27 @@
 
     function updateHudFromDecision(d) {
       if (!d) return;
-      const prob = Number(d.abandon_prob !== undefined ? d.abandon_prob : 0.124);
+      if (d.session_id && d.session_id !== currentSessionId) return;
+
+      const rawProb = d.p_abandon ?? d.prob_abandon ?? d.abandon_prob;
+      const prob = Number(rawProb !== undefined && rawProb !== null ? rawProb : 0.124);
       const pct = (prob * 100).toFixed(1);
-      const ev = Number(d.expected_value_vnd !== undefined ? d.expected_value_vnd : 0);
-      const arm = d.selected_arm || d.voucher_code || 'HOLD (0đ)';
-      const status = d.decision || (prob >= 0.4 && ev > 0 ? 'PHÁT VOUCHER' : 'THEO DÕI');
+
+      const rawEv = d.ev_vnd ?? d.expected_value ?? d.expected_value_vnd;
+      const ev = Number(rawEv !== undefined && rawEv !== null ? rawEv : 0);
+
+      const arm = d.bandit_arm || d.selected_arm || d.voucher_code || (ev > 0 ? 'HOLD (0đ)' : 'HOLD (0đ)');
+      let status = 'THEO DÕI';
+      if (d.decision === 'intervene') {
+        status = 'PHÁT VOUCHER';
+      } else if (d.reason === 'waiting_hesitation_signal') {
+        const idleRounded = d.idle_s !== undefined ? Math.round(Number(d.idle_s)) : 0;
+        status = `CHỜ DO DỰ (${idleRounded}s)`;
+      } else if (d.reason === 'cooldown_dedup') {
+        status = 'ĐÃ PHÁT MÃ';
+      } else if (d.decision === 'holdout') {
+        status = 'HOLDOUT A/B';
+      }
       const inferUs = d.inference_us || Math.floor(35 + Math.random() * 25);
 
       document.getElementById('hudInferenceTime').textContent = `${(inferUs / 1000).toFixed(2)}ms`;
@@ -1085,17 +1101,25 @@
       document.getElementById('hudDecisionBadge').textContent = status;
 
       appendHudLog(
-        `Storm ML: <span class="text-amber-300">p=${pct}%</span> | EV=${formatVND(Math.round(ev))} | Mã=<strong class="text-cyan-300">${arm}</strong>`,
+        `Storm ML: <span class="text-amber-300">p=${pct}%</span> | EV=${formatVND(Math.round(ev))} | Mã=<strong class="text-cyan-300">${arm}</strong> (${status})`,
         prob >= 0.4 ? 'text-amber-300' : 'text-emerald-300'
       );
     }
 
     function triggerVoucherModal(alertData) {
-      const code = alertData.voucher_code || 'GIAM200K';
+      if (!alertData) return;
+      if (alertData.session_id && alertData.session_id !== currentSessionId) return;
+
+      const code = alertData.voucher_code || alertData.bandit_arm || 'GIAM200K';
       const discountMap = { GIAM20K: 20000, GIAM50K: 50000, GIAM100K: 100000, GIAM200K: 200000 };
       const discount = Number(alertData.discount_vnd || discountMap[code] || 200000);
-      const probPct = alertData.abandon_prob ? (Number(alertData.abandon_prob) * 100).toFixed(1) : '78.4';
-      const evVal = alertData.expected_value_vnd ? formatVND(Math.round(Number(alertData.expected_value_vnd))) : '+412.000đ';
+
+      const rawProb = alertData.p_abandon ?? alertData.prob_abandon ?? alertData.abandon_prob;
+      const probPct = (rawProb !== undefined && rawProb !== null) ? (Number(rawProb) * 100).toFixed(1) : '0.0';
+
+      const rawEv = alertData.ev_vnd ?? alertData.expected_value ?? alertData.expected_value_vnd;
+      const evNum = (rawEv !== undefined && rawEv !== null) ? Math.round(Number(rawEv)) : 0;
+      const evVal = (evNum >= 0 ? '+' : '') + formatVND(evNum);
 
       document.getElementById('voucherModalCode').textContent = code;
       document.getElementById('voucherModalAmount').textContent = `Giảm trực tiếp ${formatVND(discount)} cho ${currentUser.full_name}`;
