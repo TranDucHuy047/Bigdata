@@ -26,10 +26,15 @@ if (-not $redisRunning) {
     Write-Host "  [*] Redis Server đang chạy sẵn trên port 6379." -ForegroundColor Green
 }
 
-# 2. Kafka KRaft (chờ thực sự mở cổng 9092 trước khi khởi chạy Node.js/Storm)
+# 2. Kafka KRaft (gỡ Read-Only checkpoint trên Windows + chờ thực sự mở cổng 9092 + tự phục hồi nếu log hỏng)
 Write-Host "[2/4] Đang kiểm tra và khởi động Kafka Broker (Port 9092)..." -ForegroundColor Yellow
 $kafkaRunning = (Get-NetTCPConnection -LocalPort 9092 -State Listen -ErrorAction SilentlyContinue)
 if (-not $kafkaRunning) {
+    if (Test-Path "$rootDir\runtime\kafka-logs") {
+        Get-ChildItem -Path "$rootDir\runtime\kafka-logs" -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+            $_.IsReadOnly = $false
+        }
+    }
     if (-not (Test-Path "$rootDir\runtime\kafka-logs\meta.properties")) {
         Write-Host "  [*] Định dạng metadata KRaft lần đầu..." -ForegroundColor Gray
         $clusterId = (& $javaExe -cp "$rootDir\tools\kafka\libs\*" kafka.tools.StorageTool random-uuid 2>$null | Select-Object -Last 1).Trim()
@@ -37,13 +42,36 @@ if (-not $kafkaRunning) {
     }
     $kafkaArgs = "-Xms256m -Xmx768m `"-Dlog4j.configuration=file:$rootDir/tools/kafka/config/log4j.properties`" `"-Dkafka.logs.dir=$rootDir/runtime/kafka-app-logs`" -cp `"$rootDir\tools\kafka\libs\*`" kafka.Kafka config\kafka-kraft.properties"
     Start-Process -FilePath $javaExe -ArgumentList $kafkaArgs -WorkingDirectory $rootDir
-    Write-Host "  [*] Đang chờ Kafka Broker mở cổng 9092 (tối đa 45s)..." -ForegroundColor Gray
+    Write-Host "  [*] Đang chờ Kafka Broker mở cổng 9092 (tối đa 25s)..." -ForegroundColor Gray
     $kafkaReady = $false
-    for ($i = 0; $i -lt 45; $i++) {
+    for ($i = 0; $i -lt 25; $i++) {
         Start-Sleep -Seconds 1
         if (Get-NetTCPConnection -LocalPort 9092 -State Listen -ErrorAction SilentlyContinue) {
             $kafkaReady = $true
             break
+        }
+    }
+    if (-not $kafkaReady) {
+        Write-Host "  [!] Kafka KRaft gặp lỗi log cũ trên Windows, đang tự động định dạng lại..." -ForegroundColor DarkYellow
+        Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*kafka-kraft.properties*" } | ForEach-Object {
+            Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Seconds 1
+        if (Test-Path "$rootDir\runtime\kafka-logs") {
+            Get-ChildItem -Path "$rootDir\runtime\kafka-logs" -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+                $_.IsReadOnly = $false
+            }
+            Remove-Item -Path "$rootDir\runtime\kafka-logs" -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        $clusterId = (& $javaExe -cp "$rootDir\tools\kafka\libs\*" kafka.tools.StorageTool random-uuid 2>$null | Select-Object -Last 1).Trim()
+        & $javaExe -cp "$rootDir\tools\kafka\libs\*" kafka.tools.StorageTool format -t $clusterId -c "$rootDir\config\kafka-kraft.properties" --ignore-formatted
+        Start-Process -FilePath $javaExe -ArgumentList $kafkaArgs -WorkingDirectory $rootDir
+        for ($i = 0; $i -lt 25; $i++) {
+            Start-Sleep -Seconds 1
+            if (Get-NetTCPConnection -LocalPort 9092 -State Listen -ErrorAction SilentlyContinue) {
+                $kafkaReady = $true
+                break
+            }
         }
     }
     if ($kafkaReady) {
